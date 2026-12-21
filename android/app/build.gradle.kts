@@ -20,6 +20,11 @@ android {
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Catalog URLs — available in all build types.
+        // Release uses GitHub Pages; debug uses emulator alias via buildConfigField override below.
+        buildConfigField("String", "CATALOG_URL", "\"https://student-abhishekkumar.github.io/FoldStore/catalog.json\"")
+        buildConfigField("String", "CATALOG_FALLBACK_URL", "\"http://127.0.0.1:8000/catalog.json\"")
     }
 
     signingConfigs {
