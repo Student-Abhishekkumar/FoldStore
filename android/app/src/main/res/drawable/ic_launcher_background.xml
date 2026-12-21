@@ -4,8 +4,8 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Background: solid dark anime-navy -->
+    <!-- Background: dark navy #0E0D1C rounded square -->
     <path
         android:fillColor="#0E0D1C"
-        android:pathData="M0,0h108v108h-108z" />
+        android:pathData="M4,12 C4,4 4,4 12,4 L96,4 C104,4 104,4 104,12 L104,96 C104,104 104,104 96,104 L12,104 C4,104 4,104 4,96 L4,12 Z" />
 </vector>
