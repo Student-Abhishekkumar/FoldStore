@@ -85,7 +85,9 @@ object CatalogLogic {
             if (q.isEmpty()) return@filter true
             app.name.lowercase().contains(q) ||
                 app.category.lowercase().contains(q) ||
-                app.developer.lowercase().contains(q)
+                app.developer.lowercase().contains(q) ||
+                (app.packageName?.lowercase().contains(q) ?: false) ||
+                app.apkUrl.substringAfterLast("/").lowercase().contains(q)
         }.sortedWith(
             compareByDescending<StoreAppUi> { it.app.stars }
                 .thenByDescending { it.app.trustScore }
