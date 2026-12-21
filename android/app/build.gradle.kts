@@ -5,8 +5,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
-// Replace this placeholder with your live GitHub Pages URL before publishing a release build.
-val releaseCatalogUrl = "https://YOUR_GITHUB_USERNAME.github.io/foldstore/catalog.json"
+// Live GitHub Pages catalog for the FoldStore repo.
+val releaseCatalogUrl = "https://student-abhishekkumar.github.io/FoldStore/catalog.json"
 
 android {
     namespace = "com.foldstore"
