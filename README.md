@@ -74,11 +74,11 @@ python -m http.server 8000 --directory preview   # http://localhost:8000/
 
 Catalog is published to **GitHub Pages** at:
 
-**https://student-abhishekkumar.github.io/FoldStore/catalog.json**
+https://student-abhishekkumar.github.io/FoldStore/catalog.json
 
 ### Enable Pages (one-time)
-1. Repo → **Settings → Pages** → Source: **GitHub Actions**
-2. **Actions tab** → **Daily GitHub App Discovery** → **Run workflow**
+1. Repo → **Settings** → **Pages** → Source: GitHub Actions
+2. Actions tab → Daily GitHub App Discovery → Run workflow
 
 The workflow runs nightly and regenerates the catalog from GitHub.
 
