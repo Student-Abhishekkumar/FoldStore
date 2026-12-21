@@ -28,19 +28,23 @@ jobs:
         run: chmod +x gradlew
         working-directory: android
 
-      - name: Create debug keystore for release signing fallback
+      - name: Create release keystore
         run: |
-          mkdir -p $HOME/.android
           keytool -genkeypair -v \
-            -keystore $HOME/.android/debug.keystore \
-            -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
+            -keystore "${{ github.workspace }}/foldstore-release.keystore" \
+            -storepass foldstore123 \
+            -alias foldstore \
+            -keypass foldstore123 \
+            -keyalg RSA -keysize 2048 -validity 9125 \
+            -dname "CN=FoldStore,O=FoldStore,C=US"
 
       - name: Build release APK
         working-directory: android
+        env:
+          FOLDSTORE_KEYSTORE: ${{ github.workspace }}/foldstore-release.keystore
+          FOLDSTORE_KEYSTORE_PASSWORD: foldstore123
+          FOLDSTORE_KEY_ALIAS: foldstore
+          FOLDSTORE_KEY_PASSWORD: foldstore123
         run: ./gradlew assembleRelease --no-daemon --stacktrace
 
       - name: Compute APK SHA-256 checksum
