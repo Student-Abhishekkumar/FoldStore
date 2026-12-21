@@ -51,8 +51,8 @@ android {
             buildConfigField("String", "CATALOG_FALLBACK_URL", "\"http://127.0.0.1:8000/catalog.json\"")
         }
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
