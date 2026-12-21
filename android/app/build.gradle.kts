@@ -22,6 +22,27 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            // First try a keystore from the FOLDSTORE_KEYSTORE env var (path on disk).
+            // If set, Gradle will sign the release APK with that keystore.
+            val ksPath = System.getenv("FOLDSTORE_KEYSTORE")
+            if (ksPath != null && ksPath != "") {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("FOLDSTORE_KEYSTORE_PASSWORD") ?: "android"
+                keyAlias = System.getenv("FOLDSTORE_KEY_ALIAS") ?: "mykey"
+                keyPassword = System.getenv("FOLDSTORE_KEY_PASSWORD") ?: "android"
+            } else {
+                // Fallback: use the debug keystore that the Android Gradle plugin auto‑generates.
+                // This lets release builds install on devices without a custom keystore.
+                storeFile = file("${System.getProperty("user.home")}/.android/debug.keystore")
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
+    }
+
     buildTypes {
         debug {
             // Points to your local PC server (`python -m http.server 8000 --directory preview`)
@@ -36,8 +57,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            buildConfigField("String", "CATALOG_URL", "\"$releaseCatalogUrl\"")
-            buildConfigField("String", "CATALOG_FALLBACK_URL", "\"$releaseCatalogUrl\"")
+            // Use the release signing config defined above (debug keystore fallback).
+            signingConfig = signingConfigs["release"]
         }
     }
 
@@ -63,9 +84,9 @@ android {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
-    implementation(composeBom)
-    androidTestImplementation(composeBom)
+    val composeBOM = platform("androidx.compose:compose-bom:2024.12.01")
+    implementation(composeBOM)
+    androidTestImplementation(composeBOM)
 
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.activity:activity-compose:1.9.3")
