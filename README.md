@@ -1,7 +1,7 @@
 # FoldStore — Anime Open-Source Mobile App Store
 
-[![Build](https://img.shields.io/github/actions/workflow/status/Student-Abhishekkumar/FoldStore/build-release.yml?branch=main)](https://github.com/Student-Abhishekkumar/FoldStore/actions/workflows/build-release.yml)
-[![Discovery](https://img.shields.io/github/actions/workflow/status/Student-Abhishekkumar/FoldStore/daily_discover.yml?branch=main)](https://github.com/Student-Abhishekkumar/FoldStore/actions/workflows/daily_discover.yml)
+[![Build](https://img.shields.io/github/actions/workflow/status/Student-Abhishekkumar/FoldStore/build-release.yml)](https://github.com/Student-Abhishekkumar/FoldStore/actions/workflows/build-release.yml)
+[![Discovery](https://img.shields.io/github/actions/workflow/status/Student-Abhishekkumar/FoldStore/daily_discover.yml)](https://github.com/Student-Abhishekkumar/FoldStore/actions/workflows/daily_discover.yml)
 [![GitHub Pages](https://img.shields.io/github/deployments/Student-Abhishekkumar/FoldStore/github-pages)](https://student-abhishekkumar.github.io/FoldStore/catalog.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
