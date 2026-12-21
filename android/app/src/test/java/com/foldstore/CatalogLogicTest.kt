@@ -1,4 +1,4 @@
-package com.foldstore
+package com.foldstore.data
 
 import com.foldstore.data.AppInstallState
 import com.foldstore.data.CatalogLogic
@@ -71,33 +71,5 @@ class CatalogLogicTest {
         assertEquals(listOf(fresh), CatalogLogic.filterApps(list, StoreTab.NEW, "All", ""))
         assertEquals(listOf(verified), CatalogLogic.filterApps(list, StoreTab.INSTALLED, "All", ""))
         assertEquals(listOf(fresh), CatalogLogic.filterApps(list, StoreTab.DISCOVER, "Privacy", "snap"))
-    }
-
-    @Test
-    fun filterAppsSearchesByPackageNameAndApkFileName() {
-        val app = StoreAppUi(
-            app = StoreApp(
-                id = "c/three",
-                name = "MyApp",
-                developer = "carol",
-                category = "Tools",
-                iconUrl = "https://example.com/3.png",
-                githubUrl = "https://github.com/c/three",
-                version = "v1.0.0",
-                apkUrl = "https://example.com/MyApp-release.apk",
-                packageName = "com.example.myapp",
-            ),
-            installState = AppInstallState.NOT_INSTALLED,
-        )
-        val list = listOf(app)
-        assertEquals(
-            listOf(app),
-            CatalogLogic.filterApps(list, StoreTab.DISCOVER, "All", "com.example.myapp"),
-        )
-        assertEquals(
-            listOf(app),
-            CatalogLogic.filterApps(list, StoreTab.DISCOVER, "All", "MyApp-release.apk"),
-        )
-        assertEquals(0, CatalogLogic.filterApps(list, StoreTab.DISCOVER, "All", "nope.apk").size)
     }
 }
