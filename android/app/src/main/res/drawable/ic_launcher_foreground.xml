@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Anime 4-Point Sparkle Star Emblem -->
+    <path
+        android:fillColor="#22D3EE"
+        android:pathData="M56,22 L63,46 L86,56 L63,63 L56,86 L49,63 L26,56 L49,46 Z" />
+    <path
+        android:fillColor="#FF4081"
+        android:pathData="M54,20 L61,44 L84,54 L61,61 L54,84 L47,61 L24,54 L47,44 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,41 L57,51 L67,54 L57,57 L54,67 L51,57 L41,54 L51,51 Z" />
+</vector>

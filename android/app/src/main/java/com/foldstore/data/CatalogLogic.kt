@@ -1,0 +1,108 @@
+package com.foldstore.data
+
+import kotlinx.serialization.json.Json
+
+object CatalogLogic {
+    val json = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+        coerceInputValues = true
+    }
+
+    fun parseCatalog(rawJson: String): CatalogResponse {
+        return json.decodeFromString(CatalogResponse.serializer(), rawJson)
+    }
+
+    /**
+     * Format GitHub star count compactly (e.g., 24795 -> "24.8k", 950 -> "950").
+     */
+    fun formatStars(stars: Int): String = when {
+        stars >= 1_000_000 -> String.format("%.1fM", stars / 1_000_000.0).removeSuffix(".0M") + if (stars % 1_000_000 == 0) "M" else ""
+        stars >= 1_000 -> {
+            val k = stars / 1_000.0
+            if (k >= 100) "${k.toInt()}k" else String.format("%.1fk", k).replace(".0k", "k")
+        }
+        else -> stars.toString()
+    }
+
+    /**
+     * Normalize version tags like "v1.4.2-release" -> "1.4.2" for update checks.
+     */
+    fun normalizeVersion(version: String?): String {
+        if (version.isNullOrBlank()) return ""
+        return version.trim()
+            .removePrefix("v")
+            .removePrefix("V")
+            .substringBefore("-")
+            .substringBefore("+")
+            .trim()
+    }
+
+    /**
+     * Returns true if [remoteVersion] appears newer than [installedVersion].
+     */
+    fun isUpdateAvailable(installedVersion: String?, remoteVersion: String?): Boolean {
+        val inst = normalizeVersion(installedVersion)
+        val rem = normalizeVersion(remoteVersion)
+        if (inst.isEmpty() || rem.isEmpty() || inst == rem) return false
+
+        val instParts = inst.split(".").map { it.toIntOrNull() ?: 0 }
+        val remParts = rem.split(".").map { it.toIntOrNull() ?: 0 }
+        val maxLen = maxOf(instParts.size, remParts.size)
+        for (i in 0 until maxLen) {
+            val a = instParts.getOrElse(i) { 0 }
+            val b = remParts.getOrElse(i) { 0 }
+            if (b > a) return true
+            if (b < a) return false
+        }
+        return false
+    }
+
+    /**
+     * Filter apps by tab, category ("All" shows everyone), and query,
+     * always sorted strictly by GitHub stars descending.
+     */
+    fun filterApps(
+        items: List<StoreAppUi>,
+        tab: StoreTab,
+        category: String,
+        query: String,
+    ): List<StoreAppUi> {
+        val q = query.trim().lowercase()
+        return items.filter { item ->
+            val app = item.app
+            val tabMatch = when (tab) {
+                StoreTab.DISCOVER -> true
+                StoreTab.TRUSTED -> app.trustTier == "verified" || app.trustScore >= 70
+                StoreTab.NEW -> app.trustTier == "fresh"
+                StoreTab.INSTALLED -> item.installState != AppInstallState.NOT_INSTALLED
+            }
+            if (!tabMatch) return@filter false
+
+            val catMatch = category == "All" || app.category.equals(category, ignoreCase = true)
+            if (!catMatch) return@filter false
+
+            if (q.isEmpty()) return@filter true
+            app.name.lowercase().contains(q) ||
+                app.category.lowercase().contains(q) ||
+                app.developer.lowercase().contains(q)
+        }.sortedWith(
+            compareByDescending<StoreAppUi> { it.app.stars }
+                .thenByDescending { it.app.trustScore }
+        )
+    }
+
+    fun rankLabel(tier: String): String = when (tier) {
+        "verified" -> "S-RANK"
+        "trusted" -> "A-RANK"
+        "fresh" -> "NEW"
+        else -> "B"
+    }
+
+    fun trustLabel(tier: String): String = when (tier) {
+        "verified" -> "Verified"
+        "trusted" -> "Trusted"
+        "fresh" -> "Fresh"
+        else -> "Unverified"
+    }
+}

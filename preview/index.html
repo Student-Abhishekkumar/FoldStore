@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FoldStore — Anime Open-Source App Store</title>
+  <style>
+    :root {
+      --bg: #FFF7FA;
+      --bg-dot: rgba(255, 64, 129, 0.08);
+      --surface: #FFFFFF;
+      --surface-alt: #FDEBF2;
+      --outline: #1E1B2E;
+      --ink: #171525;
+      --muted: #6B6580;
+      --pink: #FF4081;
+      --cyan: #00B8D9;
+      --violet: #7C3AED;
+      --gold: #D97706;
+      --shadow: 4px 5px 0 #1E1B2E;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0E0D1C;
+        --bg-dot: rgba(34, 211, 238, 0.08);
+        --surface: #18162E;
+        --surface-alt: #232042;
+        --outline: #4A4578;
+        --ink: #F4F3FF;
+        --muted: #A09BC2;
+        --pink: #FF5E99;
+        --cyan: #22D3EE;
+        --violet: #A78BFA;
+        --gold: #FBBF24;
+        --shadow: 4px 5px 0 rgba(255, 94, 153, 0.45);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 20px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+    }
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--pink);
+    }
+
+    .search {
+      flex: 1;
+      max-width: 340px;
+      min-width: 200px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--outline);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 500;
+      outline: none;
+      box-shadow: 3px 3px 0 var(--outline);
+    }
+    .search:focus { border-color: var(--pink); }
+
+    .controls {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 6px 20px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tab {
+      border: 2px solid var(--outline);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .tab:hover { transform: translate(-1px, -1px); }
+    .tab.active {
+      background: var(--pink);
+      color: #fff;
+      box-shadow: 2px 3px 0 var(--outline);
+    }
+
+    .cat-bar {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 4px 20px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .cat-pill {
+      border: 1.5px solid transparent;
+      background: var(--surface-alt);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .cat-pill.active {
+      background: rgba(0, 184, 217, 0.2);
+      border-color: var(--cyan);
+      color: var(--ink);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 4px 20px 56px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+      gap: 18px;
+    }
+
+    /* Crisp Anime Cel-Shaded Card */
+    .card {
+      position: relative;
+      background: var(--surface);
+      border: 2px solid var(--outline);
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      overflow: hidden;
+    }
+    .card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 7px 0 var(--rank-color, var(--violet));
+    }
+
+    /* Diagonal speed-slash accent ribbon */
+    .card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 26px;
+      height: 26px;
+      background: var(--rank-color, var(--violet));
+      clip-path: polygon(0 0, 50% 0, 100% 50%, 100% 100%);
+      opacity: 0.9;
+    }
+    .card[data-tier="verified"] { --rank-color: var(--cyan); }
+    .card[data-tier="trusted"] { --rank-color: var(--violet); }
+    .card[data-tier="fresh"] { --rank-color: var(--gold); }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      border: 2px solid var(--outline);
+      object-fit: cover;
+      background: var(--surface-alt);
+      flex-shrink: 0;
+    }
+
+    .title-wrap { min-width: 0; flex: 1; }
+    .name {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 750;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .subcat {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge-stars {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      color: var(--gold);
+      background: rgba(245, 158, 11, 0.14);
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
+    }
+    .badge-rank {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      color: var(--rank-color, var(--violet));
+      background: rgba(124, 58, 237, 0.12);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-get {
+      border: 2px solid var(--outline);
+      background: var(--pink);
+      color: #fff;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 7px 18px;
+      border-radius: 10px;
+      text-decoration: none;
+      letter-spacing: 0.05em;
+    }
+    .btn-git {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--surface-alt);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--outline);
+    }
+    .btn-git:hover { border-color: var(--pink); color: var(--pink); }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 48px 16px;
+      font-size: 14px;
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 13, 28, 0.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+    }
+    .backdrop.open { display: flex; }
+    .sheet {
+      width: 100%;
+      max-width: 470px;
+      background: var(--surface);
+      border: 2px solid var(--outline);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 6px 8px 0 var(--pink);
+      animation: pop 0.18s ease-out;
+    }
+    @keyframes pop {
+      from { transform: translateY(18px) scale(0.97); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .tagline {
+      margin: 14px 0;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--outline);
+      color: var(--ink);
+    }
+    .sheet-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .sheet-actions a {
+      flex: 1;
+      text-align: center;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 13px;
+      text-decoration: none;
+      border: 2px solid var(--outline);
+    }
+    .primary { background: var(--pink); color: #fff; }
+    .secondary { background: var(--surface-alt); color: var(--ink); }
+    .footer-note {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path d="M19 3L23 13L33 18L23 23L19 33L15 23L5 18L15 13Z" fill="#22D3EE"/>
+        <path d="M17 2L21 12L31 16L21 20L17 30L13 20L3 16L13 12Z" fill="#FF4081"/>
+        <path d="M17 10L18.5 14.5L23 16L18.5 17.5L17 22L15.5 17.5L11 16L15.5 14.5Z" fill="#FFFFFF"/>
+      </svg>
+      <div>
+        <div class="brand-title">FoldStore</div>
+        <div class="brand-sub">TOP 10 BY STARS · OSS</div>
+      </div>
+    </div>
+    <input id="search" class="search" type="search" placeholder="Search apps or devs…" />
+  </header>
+
+  <div class="controls">
+    <button class="tab active" data-tab="discover">All</button>
+    <button class="tab" data-tab="trusted">S/A Rank</button>
+    <button class="tab" data-tab="new">New</button>
+    <span id="status" style="margin-left:auto;font-size:12px;font-weight:700;color:var(--muted);"></span>
+  </div>
+
+  <div id="cat-bar" class="cat-bar"></div>
+
+  <main>
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <div id="backdrop" class="backdrop">
+    <div class="sheet" id="sheet"></div>
+  </div>
+
+  <script>
+    const state = { apps: [], tab: "discover", category: "All", query: "" };
+
+    function fmtStars(n) {
+      if (n >= 1000000) {
+        let s = (n / 1000000).toFixed(1);
+        if (s.endsWith(".0")) s = s.slice(0, -2);
+        return s + "M";
+      }
+      if (n >= 1000) {
+        if (n / 1000 >= 100) return Math.floor(n / 1000) + "k";
+        let s = (n / 1000).toFixed(1);
+        if (s.endsWith(".0")) s = s.slice(0, -2);
+        return s + "k";
+      }
+      return String(n || 0);
+    }
+
+    function rankLabel(tier) {
+      if (tier === "verified") return "S-RANK";
+      if (tier === "trusted") return "A-RANK";
+      return "NEW";
+    }
+
+    async function load() {
+      const status = document.getElementById("status");
+      try {
+        const res = await fetch("./catalog.json");
+        if (!res.ok) throw new Error("catalog.json not found");
+        const data = await res.json();
+        state.apps = (data.apps || []).slice().sort((a, b) => (b.stars || 0) - (a.stars || 0) || (b.trust_score || 0) - (a.trust_score || 0));
+        status.textContent = `${state.apps.length} apps · ${(data.generated_at || "").slice(0, 10)}`;
+        renderCategories();
+        render();
+      } catch (err) {
+        status.textContent = "Run engine/discover.py to generate catalog.json";
+        document.getElementById("grid").innerHTML =
+          `<div class="empty">No <code>catalog.json</code> found yet.<br/>Run <code>python engine/discover.py --per-category 10 --out preview</code> first.</div>`;
+      }
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById("cat-bar");
+      const counts = {};
+      state.apps.forEach((a) => {
+        counts[a.category] = (counts[a.category] || 0) + 1;
+      });
+      const cats = ["All", ...Object.keys(counts).sort()];
+      bar.innerHTML = cats.map((c) => {
+        const cnt = c === "All" ? state.apps.length : counts[c];
+        const cls = c === state.category ? "cat-pill active" : "cat-pill";
+        return `<button class="${cls}" data-cat="${c}">${c} (${cnt})</button>`;
+      }).join("");
+      bar.querySelectorAll(".cat-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.category = btn.dataset.cat;
+          renderCategories();
+          render();
+        });
+      });
+    }
+
+    function filteredApps() {
+      const q = state.query.trim().toLowerCase();
+      return state.apps.filter((app) => {
+        if (state.tab === "trusted" && app.trust_score < 70) return false;
+        if (state.tab === "new" && app.trust_tier !== "fresh") return false;
+        if (state.category !== "All" && app.category !== state.category) return false;
+        if (!q) return true;
+        return (
+          app.name.toLowerCase().includes(q) ||
+          app.category.toLowerCase().includes(q) ||
+          app.developer.toLowerCase().includes(q)
+        );
+      }).sort((a, b) => (b.stars || 0) - (a.stars || 0) || (b.trust_score || 0) - (a.trust_score || 0));
+    }
+
+    function render() {
+      const grid = document.getElementById("grid");
+      const apps = filteredApps();
+      if (!apps.length) {
+        grid.innerHTML = `<div class="empty">No apps match this filter.</div>`;
+        return;
+      }
+      grid.innerHTML = apps.map((app, i) => `
+        <article class="card" data-tier="${app.trust_tier}" data-idx="${i}">
+          <div class="row">
+            <img class="icon" src="${app.icon_url}" alt="" loading="lazy" />
+            <div class="title-wrap">
+              <h3 class="name">${app.name}</h3>
+              <div class="subcat">${app.category}</div>
+            </div>
+          </div>
+          <div class="badges">
+            <span class="badge-stars">★ ${fmtStars(app.stars)}</span>
+            <span class="badge-rank">${rankLabel(app.trust_tier)}</span>
+          </div>
+          <div class="actions">
+            <a class="btn-get" href="${app.apk_url}" onclick="event.stopPropagation()">GET</a>
+            <a class="btn-git" href="${app.github_url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">GitHub ↗</a>
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll(".card").forEach((el) => {
+        el.addEventListener("click", () => openSheet(apps[Number(el.dataset.idx)]));
+      });
+    }
+
+    function openSheet(app) {
+      const c = app.checks || {};
+      const checks = [
+        `★ ${fmtStars(app.stars)}`,
+        `${rankLabel(app.trust_tier)} · ${app.trust_score}`,
+        c.oss_license ? `✓ ${app.license}` : app.license,
+        `APK ${app.apk_size_mb} MB`,
+      ];
+      if (c.fdroid_listed) checks.push("✓ F-Droid");
+      else if (c.checksum) checks.push("✓ SHA-256");
+
+      document.getElementById("sheet").innerHTML = `
+        <div class="row">
+          <img class="icon" src="${app.icon_url}" alt="" style="width:60px;height:60px;" />
+          <div class="title-wrap">
+            <h3 class="name" style="font-size:19px;">${app.name}</h3>
+            <div class="subcat">${app.developer} · ${app.version} · ${app.category}</div>
+          </div>
+        </div>
+        <p class="tagline">${app.tagline}</p>
+        <div class="checks">${checks.map((t) => `<span class="pill">${t}</span>`).join("")}</div>
+        <div class="sheet-actions">
+          <a class="primary" href="${app.apk_url}">Download APK</a>
+          <a class="secondary" href="${app.github_url}" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+        <div class="footer-note">Full README &amp; source live on GitHub.</div>
+      `;
+      document.getElementById("backdrop").classList.add("open");
+    }
+
+    document.getElementById("backdrop").addEventListener("click", (e) => {
+      if (e.target.id === "backdrop") e.currentTarget.classList.remove("open");
+    });
+
+    document.getElementById("search").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      render();
+    });
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.tab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    load();
+  </script>
+</body>
+</html>

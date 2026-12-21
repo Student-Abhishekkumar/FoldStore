@@ -1,0 +1,57 @@
+name: Daily GitHub App Discovery
+
+on:
+  schedule:
+    - cron: "0 3 * * *" # Runs daily at 03:00 UTC
+  workflow_dispatch:    # Manual trigger from GitHub Actions UI
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "foldstore-pages"
+  cancel-in-progress: false
+
+jobs:
+  discover-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install engine dependencies
+        run: pip install -r engine/requirements.txt
+
+      - name: Run unit tests
+        run: pytest engine/test_engine.py -v
+
+      - name: Discover top 10 unique apps per category
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python engine/discover.py --per-category 10 --out site
+
+      - name: Include Anime web preview
+        run: cp preview/index.html site/index.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: discover-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

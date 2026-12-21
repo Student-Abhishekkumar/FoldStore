@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+engine/translation_cache.json
+
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.iml
+*.keystore
+*.jks
+
+# Local generated catalog preview (keep index.html!)
+preview/catalog.json
+preview/meta.json
+site/
+
+# OS
+.DS_Store
+Thumbs.db

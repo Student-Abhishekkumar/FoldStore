@@ -1,0 +1,213 @@
+"""Unit tests for the FoldStore daily discovery engine."""
+
+from __future__ import annotations
+
+import datetime as dt
+import sys
+from pathlib import Path
+
+ENGINE_DIR = Path(__file__).resolve().parent
+if str(ENGINE_DIR) not in sys.path:
+    sys.path.insert(0, str(ENGINE_DIR))
+
+from discover import select_top_unique_per_category
+from icons import classify_category, pretty_app_name, resolve_icon_url, sanitize_tagline
+from translate import EnglishTranslator, needs_translation
+from trust import (
+    compute_trust_score,
+    extract_sha256,
+    pick_best_apk_asset,
+    validate_catalog,
+)
+
+
+def test_sanitize_tagline_strips_markdown_urls_and_emojis():
+    raw = "![badge](https://img.shields.io/badge/x-y) **Fast** [notes](https://example.com) 🚀✨ https://t.co/abc"
+    cleaned = sanitize_tagline(raw)
+    assert "http" not in cleaned
+    assert "![" not in cleaned
+    assert "**" not in cleaned
+    assert cleaned == "Fast notes"
+
+
+def test_sanitize_tagline_respects_max_length():
+    raw = "A wonderfully clean minimalist open-source Android companion application designed for everyday power users"
+    cleaned = sanitize_tagline(raw, max_len=80)
+    assert len(cleaned) <= 80
+    assert cleaned.endswith("…")
+
+
+def test_pretty_app_name_formats_slugs():
+    assert pretty_app_name("neo-store") == "Neo Store"
+    assert pretty_app_name("my_cool_app") == "My Cool App"
+    assert pretty_app_name("KeePassDX") == "KeePassDX"
+
+
+def test_classify_category_matches_keywords():
+    assert classify_category("Encrypted TOTP 2FA authenticator", []) == "Privacy"
+    assert classify_category("Simple podcast player", ["audio"]) == "Media"
+    assert classify_category("Minimal markdown notes", []) == "Dev"
+    assert classify_category("Handy gadget", []) == "Tools"
+    assert classify_category("DeepSeek Harness mobile client", []) == "Tools"
+    assert classify_category("A to-do list, time tracker and daily planner", []) == "Productivity"
+
+
+def test_needs_translation_detects_non_english():
+    assert needs_translation("开源安卓应用行为监测工具") is True
+    assert needs_translation("Aplicación para notas rápidas") is True
+    assert needs_translation("Fast offline markdown notes for Android.") is False
+
+
+def test_english_translator_translates_and_caches(tmp_path: Path):
+    calls: list[str] = []
+
+    def fake_fn(text: str) -> str:
+        calls.append(text)
+        return "Open-source Android privacy monitor."
+
+    cache_file = tmp_path / "cache.json"
+    tr = EnglishTranslator(cache_path=cache_file, translator_fn=fake_fn, enabled=True)
+    out1 = tr.to_english("开源安卓隐私监控", category="Privacy")
+    out2 = tr.to_english("开源安卓隐私监控", category="Privacy")
+    assert out1 == "Open-source Android privacy monitor."
+    assert out2 == out1
+    assert len(calls) == 1  # cached on second call
+
+
+def test_english_translator_fallback_guarantees_english():
+    def broken_fn(_: str) -> str:
+        raise RuntimeError("offline")
+
+    tr = EnglishTranslator(cache_path=None, translator_fn=broken_fn, enabled=True)
+    assert tr.to_english("日本語アプリの説明", category="Media") == "Open-source Media app for Android."
+
+
+def test_select_top_unique_per_category_sorts_by_stars():
+    apps = [
+        {"id": f"org/media-{i}", "category": "Media", "stars": i * 10, "trust_score": 70}
+        for i in range(1, 15)
+    ]
+    # Duplicate ID with higher stars must never appear twice.
+    apps.append({"id": "org/media-14", "category": "Media", "stars": 999, "trust_score": 70})
+    apps.append({"id": "org/priv-1", "category": "Privacy", "stars": 500, "trust_score": 75})
+
+    selected = select_top_unique_per_category(apps, per_category=10)
+    media = [a for a in selected if a["category"] == "Media"]
+    priv = [a for a in selected if a["category"] == "Privacy"]
+
+    assert len(media) == 10
+    assert len(priv) == 1
+    # Globally sorted by GitHub stars descending.
+    stars_list = [a["stars"] for a in selected]
+    assert stars_list == sorted(stars_list, reverse=True)
+    # Unique IDs strictly enforced.
+    assert len({a["id"].lower() for a in selected}) == len(selected)
+
+
+def test_resolve_icon_url_priority():
+    assert (
+        resolve_icon_url(
+            "org/app",
+            "main",
+            "https://avatars.githubusercontent.com/u/1",
+            fdroid_icon_url="https://f-droid.org/repo/icons/org.app.png",
+        )
+        == "https://f-droid.org/repo/icons/org.app.png"
+    )
+
+    assert (
+        resolve_icon_url(
+            "org/app",
+            "main",
+            "https://avatars.githubusercontent.com/u/1",
+            head_check=lambda url: url.endswith("assets/icon.png"),
+        )
+        == "https://raw.githubusercontent.com/org/app/main/assets/icon.png"
+    )
+
+
+def test_trust_score_verified_and_trusted_and_fresh():
+    now = dt.datetime(2026, 12, 20, tzinfo=dt.timezone.utc)
+    v_score, v_tier, checks = compute_trust_score(
+        license_spdx="GPL-3.0",
+        fdroid_listed=True,
+        account_created_at="2020-01-01T00:00:00Z",
+        has_apk_release=True,
+        is_prerelease=False,
+        has_checksum=True,
+        pushed_at="2026-12-10T00:00:00Z",
+        stars=500,
+        now=now,
+    )
+    assert v_score == 100
+    assert v_tier == "verified"
+    assert checks["fdroid_listed"] is True
+
+    t_score, t_tier, _ = compute_trust_score(
+        license_spdx="MIT",
+        fdroid_listed=False,
+        account_created_at="2020-01-01T00:00:00Z",
+        has_apk_release=True,
+        is_prerelease=False,
+        has_checksum=True,
+        pushed_at="2026-12-18T00:00:00Z",
+        stars=400,
+        now=now,
+    )
+    assert t_score == 75
+    assert t_tier == "trusted"
+
+    f_score, f_tier, _ = compute_trust_score(
+        license_spdx="MIT",
+        fdroid_listed=False,
+        account_created_at="2026-11-15T00:00:00Z",
+        has_apk_release=True,
+        is_prerelease=False,
+        has_checksum=False,
+        pushed_at="2026-12-18T00:00:00Z",
+        stars=12,
+        now=now,
+    )
+    assert 40 <= f_score < 55
+    assert f_tier == "fresh"
+
+
+def test_pick_best_apk_and_extract_sha256():
+    assets = [
+        {"name": "app-debug.apk", "size": 500, "browser_download_url": "https://github.com/a/b/d.apk"},
+        {"name": "app-universal-release.apk", "size": 600, "browser_download_url": "https://github.com/a/b/uni.apk"},
+    ]
+    best = pick_best_apk_asset(assets)
+    assert best is not None and best["name"] == "app-universal-release.apk"
+
+    hex_hash = "a" * 64
+    assert extract_sha256({"name": "app.apk", "digest": f"sha256:{hex_hash}"}) == hex_hash
+
+
+def test_validate_catalog_accepts_good_and_catches_bad():
+    good = {
+        "generated_at": "2026-12-20T03:00:00Z",
+        "count": 1,
+        "apps": [
+            {
+                "id": "org/app",
+                "name": "App",
+                "developer": "org",
+                "tagline": "Fast open-source tool.",
+                "category": "Tools",
+                "icon_url": "https://avatars.githubusercontent.com/u/1",
+                "github_url": "https://github.com/org/app",
+                "version": "v1.0.0",
+                "apk_url": "https://github.com/org/app/releases/download/v1.0.0/app.apk",
+                "apk_size_mb": 10.5,
+                "license": "MIT",
+                "stars": 120,
+                "trust_score": 85,
+                "trust_tier": "verified",
+                "checks": {"oss_license": True, "active": True, "apk_release": True, "fdroid_listed": True},
+                "updated_at": "2026-12-19T00:00:00Z",
+            }
+        ],
+    }
+    assert validate_catalog(good) == []
+    assert validate_catalog(dict(good, count=2)) != []
