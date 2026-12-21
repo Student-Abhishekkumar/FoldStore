@@ -23,14 +23,7 @@ class CatalogRepository(private val context: Context) {
 
     suspend fun loadCatalog(forceRefresh: Boolean = false): Result<CatalogResponse> =
         withContext(Dispatchers.IO) {
-            if (!forceRefresh && cacheFile.exists()) {
-                val ageMs = System.currentTimeMillis() - cacheFile.lastModified()
-                if (ageMs < 30 * 60 * 1000L) {
-                    runCatching { CatalogLogic.parseCatalog(cacheFile.readText()) }
-                        .onSuccess { return@withContext Result.success(it) }
-                }
-            }
-
+            // Always try a fresh fetch; fall back to the cached copy only when offline.
             // Try primary URL (emulator alias in debug, GitHub Pages in release), then fallback.
             val urls = listOf(BuildConfig.CATALOG_URL, BuildConfig.CATALOG_FALLBACK_URL).distinct()
             var lastError: Throwable? = null
