@@ -41,7 +41,7 @@ jobs:
 
       - name: Build release APK
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
 
       - name: Compute APK SHA-256 checksum
         run: sha256sum android/app/build/outputs/apk/release/app-release.apk > android/app/build/outputs/apk/release/FoldStore.sha256
