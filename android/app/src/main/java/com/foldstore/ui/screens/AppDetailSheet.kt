@@ -3,10 +3,13 @@ package com.foldstore.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,7 +24,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -29,9 +31,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.foldstore.data.AppInstallState
 import com.foldstore.data.CatalogLogic
@@ -51,17 +57,19 @@ fun AppDetailSheet(
     val app = item.app
     val tierColor = trustTierColor(app.trustTier)
     val gold = starBadgeColor()
+    val success = MaterialTheme.colorScheme.tertiary
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
         ) {
@@ -72,12 +80,12 @@ fun AppDetailSheet(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(64.dp)
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(RoundedCornerShape(19.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .border(
-                            1.5.dp,
+                            1.dp,
                             MaterialTheme.colorScheme.outlineVariant,
-                            RoundedCornerShape(14.dp),
+                            RoundedCornerShape(19.dp),
                         ),
                 )
                 Spacer(modifier = Modifier.width(14.dp))
@@ -86,52 +94,80 @@ fun AppDetailSheet(
                         text = app.name,
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "${app.developer} · ${app.version} · ${app.category}",
+                        text = "${app.developer} · v${app.version} · ${app.category}",
                         style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
 
-            if (app.tagline.isNotBlank()) {
-                Spacer(modifier = Modifier.height(14.dp))
-                Text(
-                    text = app.tagline,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Spacer(modifier = Modifier.height(14.dp))
+            Text(
+                text = app.tagline.ifBlank { "Open-source Android app on GitHub." },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            FlowRow(
+            Row(
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                CheckPill(
-                    text = "★ ${CatalogLogic.formatStars(app.stars)}",
-                    highlight = gold,
+                StatTile(
+                    value = "★ ${CatalogLogic.formatStars(app.stars)}",
+                    label = "Stars",
+                    valueColor = gold,
+                    modifier = Modifier.weight(1f),
                 )
-                CheckPill(
-                    text = "${CatalogLogic.rankLabel(app.trustTier)} · ${app.trustScore}",
-                    highlight = tierColor,
+                StatTile(
+                    value = "${app.trustScore}/100",
+                    label = "${CatalogLogic.rankLabel(app.trustTier)} trust",
+                    valueColor = tierColor,
+                    modifier = Modifier.weight(1f),
                 )
-                CheckPill(
-                    text = if (app.checks.ossLicense) "✓ ${app.license}" else app.license,
+                StatTile(
+                    value = "${formatSizeMb(app.apkSizeMb)} MB",
+                    label = "APK size",
+                    valueColor = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
                 )
-                CheckPill(
-                    text = "APK ${app.apkSizeMb} MB",
-                )
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                if (app.checks.ossLicense) {
+                    CheckPill(text = "✓ ${app.license} license", highlight = success)
+                } else {
+                    CheckPill(text = "${app.license.ifBlank { "Custom" }} license")
+                }
                 if (app.checks.fdroidListed) {
-                    CheckPill(text = "✓ F-Droid")
-                } else if (app.checks.checksum) {
-                    CheckPill(text = "✓ SHA-256")
+                    CheckPill(text = "✓ F-Droid listed", highlight = success)
+                }
+                if (app.checks.checksum) {
+                    CheckPill(text = "✓ SHA-256 checksum", highlight = success)
+                }
+                if (app.checks.active) {
+                    CheckPill(text = "✓ Active project", highlight = success)
+                }
+                if (app.checks.apkRelease) {
+                    CheckPill(text = "✓ APK release", highlight = success)
                 }
             }
 
-            Spacer(modifier = Modifier.height(22.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             if (progress != null) {
                 LinearProgressIndicator(
@@ -159,56 +195,115 @@ fun AppDetailSheet(
                     }
                     Button(
                         onClick = onInstallClick,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(50.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary,
                         ),
-                        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
                     ) {
-                        Text(primaryText, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = primaryText,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                        )
                     }
-                    OutlinedButton(
+                    Button(
                         onClick = onGitHubClick,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(50.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                        ),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     ) {
-                        Text("GitHub ↗", fontWeight = FontWeight.Bold)
+                        Text(
+                            text = "GitHub ↗",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                        )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = "Full README, issues & source live on GitHub.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }
 }
 
 @Composable
+private fun StatTile(
+    value: String,
+    label: String,
+    valueColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
+            .padding(horizontal = 6.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.ExtraBold,
+            color = valueColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            text = label.uppercase(),
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, letterSpacing = 0.5.sp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
 private fun CheckPill(
     text: String,
-    highlight: androidx.compose.ui.graphics.Color? = null,
+    highlight: Color? = null,
 ) {
     Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = highlight?.copy(alpha = 0.14f) ?: MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(50),
+        color = highlight?.copy(alpha = 0.10f) ?: MaterialTheme.colorScheme.surfaceVariant,
         border = BorderStroke(
             1.dp,
-            highlight?.copy(alpha = 0.45f) ?: MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+            highlight?.copy(alpha = 0.28f) ?: MaterialTheme.colorScheme.outlineVariant,
         ),
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.SemiBold,
-            color = highlight ?: MaterialTheme.colorScheme.onSurface,
+            color = highlight ?: MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
         )
     }
+}
+
+private fun formatSizeMb(value: Double): String {
+    return if (value % 1.0 == 0.0) value.toInt().toString() else value.toString()
 }

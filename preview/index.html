@@ -3,220 +3,499 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FoldStore — Anime Open-Source App Store</title>
+  <meta name="theme-color" content="#FBF7FB" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0F0E1C" media="(prefers-color-scheme: dark)" />
+  <title>FoldStore — Open-source Android app store</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHJlY3Qgd2lkdGg9IjM2IiBoZWlnaHQ9IjM2IiByeD0iMTEiIGZpbGw9IiNEODFCNzAiLz48cGF0aCBkPSJNMTggNWwzIDggOCAzLTggMy0zIDgtMy04LTgtMyA4LTN6IiBmaWxsPSIjZmZmIi8+PC9zdmc+" />
   <style>
     :root {
-      --bg: #FFF7FA;
-      --bg-dot: rgba(255, 64, 129, 0.08);
+      --bg: #FBF7FB;
       --surface: #FFFFFF;
-      --surface-alt: #FDEBF2;
-      --outline: #1E1B2E;
-      --ink: #171525;
-      --muted: #6B6580;
-      --pink: #FF4081;
-      --cyan: #00B8D9;
-      --violet: #7C3AED;
-      --gold: #D97706;
-      --shadow: 4px 5px 0 #1E1B2E;
+      --surface-alt: #F7F1FA;
+      --surface-press: #EFE7F7;
+      --border: #E9E1F1;
+      --border-subtle: #F1EBF7;
+      --ink: #211A35;
+      --ink-2: #544C6E;
+      --muted: #6E6686;
+      --primary: #D81B70;
+      --primary-pressed: #B4145B;
+      --primary-muted: rgba(216, 27, 112, 0.08);
+      --primary-border: rgba(216, 27, 112, 0.28);
+      --cyan: #0E93AE;
+      --cyan-muted: rgba(14, 147, 174, 0.10);
+      --cyan-border: rgba(14, 147, 174, 0.30);
+      --violet: #6C4BD8;
+      --violet-muted: rgba(108, 75, 216, 0.10);
+      --violet-border: rgba(108, 75, 216, 0.30);
+      --gold: #B45309;
+      --gold-muted: rgba(180, 83, 9, 0.10);
+      --gold-border: rgba(180, 83, 9, 0.28);
+      --success: #0B7A6B;
+      --shadow: 0 6px 18px rgba(43, 31, 92, 0.07);
+      --shadow-raised: 0 16px 38px rgba(43, 31, 92, 0.18);
+      --glow-1: rgba(34, 211, 238, 0.14);
+      --glow-2: rgba(255, 94, 153, 0.16);
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0E0D1C;
-        --bg-dot: rgba(34, 211, 238, 0.08);
-        --surface: #18162E;
-        --surface-alt: #232042;
-        --outline: #4A4578;
+        --bg: #0F0E1C;
+        --surface: #18162B;
+        --surface-alt: #221F3C;
+        --surface-press: #2C2850;
+        --border: #302C4E;
+        --border-subtle: #282444;
         --ink: #F4F3FF;
-        --muted: #A09BC2;
-        --pink: #FF5E99;
+        --ink-2: #CFC9E6;
+        --muted: #A29CC2;
+        --primary: #FF5E99;
+        --primary-pressed: #FF7AAD;
+        --primary-muted: rgba(255, 94, 153, 0.12);
+        --primary-border: rgba(255, 94, 153, 0.35);
         --cyan: #22D3EE;
+        --cyan-muted: rgba(34, 211, 238, 0.12);
+        --cyan-border: rgba(34, 211, 238, 0.32);
         --violet: #A78BFA;
+        --violet-muted: rgba(167, 139, 250, 0.12);
+        --violet-border: rgba(167, 139, 250, 0.32);
         --gold: #FBBF24;
-        --shadow: 4px 5px 0 rgba(255, 94, 153, 0.45);
+        --gold-muted: rgba(251, 191, 36, 0.12);
+        --gold-border: rgba(251, 191, 36, 0.30);
+        --success: #34D3B8;
+        --shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+        --shadow-raised: 0 16px 40px rgba(0, 0, 0, 0.5);
+        --glow-1: rgba(34, 211, 238, 0.08);
+        --glow-2: rgba(255, 94, 153, 0.10);
       }
     }
 
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-      background-color: var(--bg);
-      background-image: radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px);
-      background-size: 20px 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
       color: var(--ink);
+      background:
+        radial-gradient(900px 420px at 92% -8%, var(--glow-1), transparent 65%),
+        radial-gradient(820px 440px at 2% 30%, var(--glow-2), transparent 65%),
+        var(--bg);
       -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
     }
+    body.sheet-open { overflow: hidden; }
+    button, input { font-family: inherit; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
-    header {
-      max-width: 1120px;
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .topbar-inner {
+      max-width: 1160px;
       margin: 0 auto;
-      padding: 20px 20px 10px;
+      padding: 12px 22px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      gap: 16px;
+      flex-wrap: wrap;
     }
-
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #E0247A, #A8145A);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 14px rgba(216, 27, 112, 0.28);
+      flex-shrink: 0;
     }
     .brand-title {
       font-weight: 800;
-      font-size: 22px;
-      letter-spacing: -0.02em;
-      line-height: 1.05;
+      font-size: 19px;
+      letter-spacing: -0.3px;
+      line-height: 1.1;
     }
     .brand-sub {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: var(--pink);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 1px;
     }
 
-    .search {
+    .search-wrap {
+      position: relative;
       flex: 1;
-      max-width: 340px;
       min-width: 200px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 2px solid var(--outline);
+      max-width: 420px;
+      margin-left: auto;
+    }
+    .search-wrap svg.search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 42px 10px 42px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
       background: var(--surface);
       color: var(--ink);
       font-size: 14px;
       font-weight: 500;
       outline: none;
-      box-shadow: 3px 3px 0 var(--outline);
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .search:focus { border-color: var(--pink); }
+    .search::placeholder { color: var(--muted); }
+    .search:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-muted), var(--shadow);
+    }
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .search-clear:hover { background: var(--surface-alt); color: var(--ink); }
 
-    .controls {
-      max-width: 1120px;
+    .wrap {
+      max-width: 1160px;
       margin: 0 auto;
-      padding: 6px 20px 8px;
+      padding: 0 22px 64px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 36px 0 22px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 26px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--primary-muted);
+      border: 1px solid var(--primary-border);
+      border-radius: 999px;
+      padding: 6px 12px;
+    }
+    .hero h1 {
+      margin: 14px 0 10px;
+      font-size: clamp(28px, 3.8vw, 42px);
+      line-height: 1.08;
+      letter-spacing: -1px;
+      font-weight: 800;
+    }
+    .hero h1 span { color: var(--primary); }
+    .hero p.lede {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 15px;
+      line-height: 1.55;
+      max-width: 520px;
+    }
+    .hero-chips {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      margin-top: 18px;
+    }
+    .chip-note {
+      display: inline-flex;
       align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .chip-note .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+
+    .hero-card {
+      background: linear-gradient(150deg, #E0247A 0%, #B0165C 58%, #8E1449 100%);
+      color: #fff;
+      border-radius: 26px;
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 18px 38px rgba(168, 20, 71, 0.26);
+    }
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      top: -76px;
+      right: -48px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      bottom: -56px;
+      left: -26px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .hero-card .hc-kicker {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      opacity: 0.82;
+    }
+    .hero-card h3 {
+      margin: 6px 0 4px;
+      font-size: 19px;
+      line-height: 1.22;
+      letter-spacing: -0.2px;
+      position: relative;
+    }
+    .hero-card p {
+      margin: 0;
+      font-size: 12.5px;
+      opacity: 0.88;
+      position: relative;
+    }
+    .hc-stats {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      position: relative;
+      z-index: 1;
+    }
+    .hc-stat {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      padding: 10px 6px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .hc-stat b {
+      display: block;
+      font-size: 20px;
+      line-height: 1.15;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .hc-stat span {
+      display: block;
+      margin-top: 1px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      opacity: 0.86;
     }
 
-    .tab {
-      border: 2px solid var(--outline);
-      background: var(--surface);
-      color: var(--muted);
-      padding: 7px 14px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: transform 0.12s ease, background 0.12s ease;
+    /* Controls */
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 6px 0 10px;
     }
-    .tab:hover { transform: translate(-1px, -1px); }
+    .segmented {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-subtle);
+    }
+    .tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-2);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+    .tab:hover { color: var(--ink); }
     .tab.active {
-      background: var(--pink);
-      color: #fff;
-      box-shadow: 2px 3px 0 var(--outline);
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow);
+    }
+    .status {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
     }
 
     .cat-bar {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 4px 20px 16px;
       display: flex;
       flex-wrap: wrap;
       gap: 7px;
+      padding: 2px 0 16px;
     }
     .cat-pill {
-      border: 1.5px solid transparent;
-      background: var(--surface-alt);
-      color: var(--muted);
-      padding: 6px 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface);
+      color: var(--ink-2);
+      padding: 7px 13px;
       border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 12.5px;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.12s ease;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
     }
+    .cat-pill:hover { background: var(--surface-alt); color: var(--ink); }
     .cat-pill.active {
-      background: rgba(0, 184, 217, 0.2);
-      border-color: var(--cyan);
+      background: var(--cyan-muted);
+      border-color: var(--cyan-border);
       color: var(--ink);
+      font-weight: 700;
+    }
+    .cat-pill .cnt {
+      color: var(--muted);
+      font-weight: 600;
+      margin-left: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .cat-pill.active .cnt { color: var(--cyan); }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 2px 0 12px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 19px;
+      letter-spacing: -0.3px;
+      font-weight: 800;
+    }
+    .section-head .sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
     }
 
-    main {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 4px 20px 56px;
-    }
-
+    /* Grid */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fill, minmax(252px, 1fr));
+      gap: 16px;
     }
 
-    /* Crisp Anime Cel-Shaded Card */
     .card {
       position: relative;
       background: var(--surface);
-      border: 2px solid var(--outline);
-      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
       padding: 15px;
       box-shadow: var(--shadow);
       cursor: pointer;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
       display: flex;
       flex-direction: column;
-      gap: 11px;
-      overflow: hidden;
+      gap: 10px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      --rank: var(--violet);
+      --rank-muted: var(--violet-muted);
+      --rank-border: var(--violet-border);
+    }
+    .card[data-tier="verified"] {
+      --rank: var(--cyan);
+      --rank-muted: var(--cyan-muted);
+      --rank-border: var(--cyan-border);
+    }
+    .card[data-tier="trusted"] {
+      --rank: var(--violet);
+      --rank-muted: var(--violet-muted);
+      --rank-border: var(--violet-border);
+    }
+    .card[data-tier="fresh"] {
+      --rank: var(--gold);
+      --rank-muted: var(--gold-muted);
+      --rank-border: var(--gold-border);
     }
     .card:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 6px 7px 0 var(--rank-color, var(--violet));
+      transform: translateY(-3px);
+      border-color: var(--rank-border);
+      box-shadow: var(--shadow-raised);
     }
-
-    /* Diagonal speed-slash accent ribbon */
-    .card::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      right: 0;
-      width: 26px;
-      height: 26px;
-      background: var(--rank-color, var(--violet));
-      clip-path: polygon(0 0, 50% 0, 100% 50%, 100% 100%);
-      opacity: 0.9;
-    }
-    .card[data-tier="verified"] { --rank-color: var(--cyan); }
-    .card[data-tier="trusted"] { --rank-color: var(--violet); }
-    .card[data-tier="fresh"] { --rank-color: var(--gold); }
+    .card:active { transform: translateY(-1px) scale(0.995); }
 
     .row {
       display: flex;
       align-items: center;
       gap: 11px;
+      min-width: 0;
     }
-
-    .icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 12px;
-      border: 2px solid var(--outline);
+    .app-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
+      border: 1px solid var(--border-subtle);
       object-fit: cover;
       background: var(--surface-alt);
       flex-shrink: 0;
     }
-
     .title-wrap { min-width: 0; flex: 1; }
     .name {
       margin: 0;
       font-size: 15px;
       font-weight: 750;
+      letter-spacing: -0.1px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -225,99 +504,197 @@
       margin-top: 2px;
       font-size: 12px;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tagline {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink-2);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 36px;
     }
 
     .badges {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 6px;
     }
-    .badge-stars {
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-size: 11px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 6px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-alt);
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+    .badge-stars {
       color: var(--gold);
-      background: rgba(245, 158, 11, 0.14);
-      border: 1.5px solid rgba(245, 158, 11, 0.45);
+      background: var(--gold-muted);
+      border-color: var(--gold-border);
     }
     .badge-rank {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 6px;
-      color: var(--rank-color, var(--violet));
-      background: rgba(124, 58, 237, 0.12);
+      color: var(--rank);
+      background: var(--rank-muted);
+      border-color: var(--rank-border);
+    }
+    .badge-license {
+      color: var(--muted);
+      font-weight: 600;
     }
 
     .actions {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 8px;
+      margin-top: auto;
+      padding-top: 2px;
     }
-
-    .btn-get {
-      border: 2px solid var(--outline);
-      background: var(--pink);
-      color: #fff;
-      font-weight: 800;
-      font-size: 11px;
-      padding: 7px 18px;
-      border-radius: 10px;
-      text-decoration: none;
-      letter-spacing: 0.05em;
-    }
-    .btn-git {
-      font-size: 11px;
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
       font-weight: 700;
-      color: var(--ink);
-      background: var(--surface-alt);
       text-decoration: none;
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1.5px solid var(--outline);
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      white-space: nowrap;
     }
-    .btn-git:hover { border-color: var(--pink); color: var(--pink); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      flex: 1;
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 12px rgba(216, 27, 112, 0.22);
+    }
+    .btn-primary:hover { background: var(--primary-pressed); }
+    .btn-ghost {
+      background: var(--surface-alt);
+      color: var(--ink);
+      border-color: var(--border-subtle);
+    }
+    .btn-ghost:hover { background: var(--surface-press); }
+    .btn-icon { padding: 7px 11px; }
 
     .empty {
       text-align: center;
       color: var(--muted);
-      padding: 48px 16px;
+      padding: 54px 16px;
       font-size: 14px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 20px;
     }
+    .empty strong { color: var(--ink); display: block; margin-bottom: 4px; font-size: 15px; }
 
+    /* Sheet */
     .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(14, 13, 28, 0.65);
+      background: rgba(20, 15, 38, 0.52);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: flex-end;
       justify-content: center;
       padding: 16px;
-      z-index: 20;
+      z-index: 40;
     }
     .backdrop.open { display: flex; }
     .sheet {
       width: 100%;
-      max-width: 470px;
+      max-width: 460px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
       background: var(--surface);
-      border: 2px solid var(--outline);
-      border-radius: 18px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 26px;
       padding: 22px;
-      box-shadow: 6px 8px 0 var(--pink);
-      animation: pop 0.18s ease-out;
+      box-shadow: var(--shadow-raised);
+      position: relative;
+      animation: sheetIn 0.2s ease-out;
     }
-    @keyframes pop {
+    @keyframes sheetIn {
       from { transform: translateY(18px) scale(0.97); opacity: 0; }
       to { transform: translateY(0) scale(1); opacity: 1; }
     }
-    .tagline {
-      margin: 14px 0;
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      html { scroll-behavior: auto; }
+    }
+    .sheet-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-alt);
+      color: var(--ink-2);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .sheet-close:hover { background: var(--surface-press); color: var(--ink); }
+    .sheet .app-icon { width: 62px; height: 62px; border-radius: 19px; }
+    .sheet .name { font-size: 20px; letter-spacing: -0.3px; padding-right: 34px; }
+    .sheet .subcat { font-size: 12.5px; }
+    .sheet-tagline {
+      margin: 14px 0 16px;
       font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-tile {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 10px 8px;
+      text-align: center;
+      min-width: 0;
+    }
+    .stat-tile b {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stat-tile span {
+      display: block;
+      margin-top: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
       color: var(--muted);
-      line-height: 1.45;
     }
     .checks {
       display: flex;
@@ -326,75 +703,160 @@
       margin-bottom: 18px;
     }
     .pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
       background: var(--surface-alt);
-      border: 1.5px solid var(--outline);
-      color: var(--ink);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-2);
     }
+    .pill.ok { color: var(--success); background: rgba(11, 122, 107, 0.08); border-color: rgba(11, 122, 107, 0.24); }
     .sheet-actions {
       display: flex;
       gap: 10px;
     }
-    .sheet-actions a {
+    .sheet-actions .btn {
       flex: 1;
-      text-align: center;
-      padding: 11px 14px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 13px;
-      text-decoration: none;
-      border: 2px solid var(--outline);
+      min-height: 48px;
+      border-radius: 16px;
+      font-size: 13.5px;
     }
-    .primary { background: var(--pink); color: #fff; }
-    .secondary { background: var(--surface-alt); color: var(--ink); }
     .footer-note {
-      margin-top: 10px;
-      font-size: 11px;
+      margin-top: 14px;
+      font-size: 11.5px;
       color: var(--muted);
-      text-align: right;
+      text-align: center;
+    }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; gap: 18px; padding-top: 24px; }
+      .hero-card { max-width: 520px; }
+    }
+    @media (max-width: 600px) {
+      .topbar-inner { padding: 10px 16px; gap: 10px; }
+      .search-wrap { max-width: none; min-width: 100%; margin-left: 0; order: 3; }
+      .wrap { padding: 0 16px 48px; }
+      .grid { grid-template-columns: 1fr; }
+      .status { margin-left: 0; }
+      .controls { gap: 8px; }
+      .segmented { width: 100%; }
+      .tab { flex: 1; padding: 8px 10px; }
+      .backdrop { padding: 10px; align-items: flex-end; }
+    }
+    @media (min-width: 601px) {
+      .backdrop { align-items: center; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-        <path d="M19 3L23 13L33 18L23 23L19 33L15 23L5 18L15 13Z" fill="#22D3EE"/>
-        <path d="M17 2L21 12L31 16L21 20L17 30L13 20L3 16L13 12Z" fill="#FF4081"/>
-        <path d="M17 10L18.5 14.5L23 16L18.5 17.5L17 22L15.5 17.5L11 16L15.5 14.5Z" fill="#FFFFFF"/>
-      </svg>
-      <div>
-        <div class="brand-title">FoldStore</div>
-        <div class="brand-sub">TOP 10 BY STARS · OSS</div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" aria-label="FoldStore home">
+        <span class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path d="M19 4L23 13.5L32.5 18L23 22.5L19 32L15 22.5L5.5 18L15 13.5Z" fill="#FFFFFF" opacity="0.92"/>
+            <path d="M18 11L19.6 15.6L24.2 17.2L19.6 18.8L18 23.4L16.4 18.8L11.8 17.2L16.4 15.6Z" fill="#E0247A"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-title">FoldStore</span>
+          <span class="brand-sub" style="display:block">Open-source Android app store</span>
+        </span>
+      </a>
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/>
+        </svg>
+        <input id="search" class="search" type="search" placeholder="Search apps, categories or devs…" aria-label="Search apps" autocomplete="off" />
+        <button id="search-clear" class="search-clear" type="button" aria-label="Clear search" hidden>×</button>
       </div>
     </div>
-    <input id="search" class="search" type="search" placeholder="Search apps or devs…" />
   </header>
 
-  <div class="controls">
-    <button class="tab active" data-tab="discover">All</button>
-    <button class="tab" data-tab="trusted">S/A Rank</button>
-    <button class="tab" data-tab="new">New</button>
-    <span id="status" style="margin-left:auto;font-size:12px;font-weight:700;color:var(--muted);"></span>
-  </div>
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z"/></svg>
+          Open-source · Trust-ranked
+        </span>
+        <h1>Open-source apps <span>you can trust.</span></h1>
+        <p class="lede">
+          FoldStore curates the best open-source Android apps by stars, license safety and
+          release checks — then links you straight to the signed APK and source on GitHub.
+        </p>
+        <div class="hero-chips">
+          <span class="chip-note"><span class="dot"></span> No account needed</span>
+          <span class="chip-note">S / A rank trust checks</span>
+          <span class="chip-note">Direct GitHub &amp; F-Droid downloads</span>
+        </div>
+      </div>
+      <div class="hero-card" aria-label="Catalog overview">
+        <div class="hc-kicker">FoldStore catalog</div>
+        <h3>Fresh open-source picks, updated automatically.</h3>
+        <p>Refreshed hourly from GitHub.</p>
+        <div class="hc-stats">
+          <div class="hc-stat"><b id="stat-apps">—</b><span>Apps</span></div>
+          <div class="hc-stat"><b id="stat-verified">—</b><span>Verified</span></div>
+          <div class="hc-stat"><b id="stat-cats">—</b><span>Categories</span></div>
+        </div>
+      </div>
+    </section>
 
-  <div id="cat-bar" class="cat-bar"></div>
+    <section class="controls" aria-label="Filters">
+      <div class="segmented" role="tablist" aria-label="Rank filter">
+        <button class="tab active" data-tab="discover" role="tab" aria-selected="true">All</button>
+        <button class="tab" data-tab="trusted" role="tab" aria-selected="false">S/A Rank</button>
+        <button class="tab" data-tab="new" role="tab" aria-selected="false">New</button>
+      </div>
+      <span id="status" class="status"></span>
+    </section>
 
-  <main>
+    <div id="cat-bar" class="cat-bar" role="group" aria-label="Categories"></div>
+
+    <div class="section-head">
+      <h2 id="list-title">Top apps</h2>
+      <span id="list-sub" class="sub"></span>
+    </div>
+
     <div id="grid" class="grid"></div>
+    <div id="empty" class="empty" hidden>
+      <strong>No apps match this filter.</strong>
+      Try another category, rank tab or search term.
+    </div>
   </main>
 
-  <div id="backdrop" class="backdrop">
+  <div id="backdrop" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="sheet-name">
     <div class="sheet" id="sheet"></div>
   </div>
 
   <script>
-    const state = { apps: [], tab: "discover", category: "All", query: "" };
+    const state = { apps: [], tab: "discover", category: "All", query: "", generatedAt: "" };
+    const FALLBACK_ICON = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTgiIGZpbGw9IiNGN0YxRkEiLz48cGF0aCBkPSJNMzIgMTBsNiAxNiAxNiA2LTE2IDYtNiAxNi02LTE2LTE2LTYgMTYtNnoiIGZpbGw9IiNEODFCNzAiLz48L3N2Zz4=";
+
+    function wireIconFallbacks(root) {
+      root.querySelectorAll("img.app-icon").forEach((img) => {
+        const applyFallback = () => {
+          img.onerror = null;
+          img.src = FALLBACK_ICON;
+        };
+        if (img.complete && img.naturalWidth === 0) applyFallback();
+        else img.addEventListener("error", applyFallback, { once: true });
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function fmtStars(n) {
+      n = Number(n) || 0;
       if (n >= 1000000) {
         let s = (n / 1000000).toFixed(1);
         if (s.endsWith(".0")) s = s.slice(0, -2);
@@ -406,7 +868,7 @@
         if (s.endsWith(".0")) s = s.slice(0, -2);
         return s + "k";
       }
-      return String(n || 0);
+      return String(n);
     }
 
     function rankLabel(tier) {
@@ -422,27 +884,32 @@
         if (!res.ok) throw new Error("catalog.json not found");
         const data = await res.json();
         state.apps = (data.apps || []).slice().sort((a, b) => (b.stars || 0) - (a.stars || 0) || (b.trust_score || 0) - (a.trust_score || 0));
-        status.textContent = `${state.apps.length} apps · ${(data.generated_at || "").slice(0, 10)}`;
+        state.generatedAt = (data.generated_at || "").slice(0, 10);
+        status.textContent = `${state.apps.length} apps · updated ${state.generatedAt || "recently"}`;
+        const verified = state.apps.filter((a) => a.trust_tier === "verified").length;
+        const cats = new Set(state.apps.map((a) => a.category)).size;
+        document.getElementById("stat-apps").textContent = state.apps.length;
+        document.getElementById("stat-verified").textContent = verified;
+        document.getElementById("stat-cats").textContent = cats;
         renderCategories();
         render();
       } catch (err) {
         status.textContent = "Run engine/discover.py to generate catalog.json";
-        document.getElementById("grid").innerHTML =
-          `<div class="empty">No <code>catalog.json</code> found yet.<br/>Run <code>python engine/discover.py --per-category 10 --out preview</code> first.</div>`;
+        document.getElementById("empty").hidden = false;
+        document.getElementById("empty").innerHTML =
+          "<strong>No catalog.json found yet.</strong>Run <code>python engine/discover.py --per-category 10 --out preview</code> first.";
       }
     }
 
     function renderCategories() {
       const bar = document.getElementById("cat-bar");
       const counts = {};
-      state.apps.forEach((a) => {
-        counts[a.category] = (counts[a.category] || 0) + 1;
-      });
+      state.apps.forEach((a) => { counts[a.category] = (counts[a.category] || 0) + 1; });
       const cats = ["All", ...Object.keys(counts).sort()];
       bar.innerHTML = cats.map((c) => {
         const cnt = c === "All" ? state.apps.length : counts[c];
-        const cls = c === state.category ? "cat-pill active" : "cat-pill";
-        return `<button class="${cls}" data-cat="${c}">${c} (${cnt})</button>`;
+        const active = c === state.category;
+        return `<button class="cat-pill${active ? " active" : ""}" data-cat="${escapeHtml(c)}" aria-pressed="${active}">${escapeHtml(c)}<span class="cnt">${cnt}</span></button>`;
       }).join("");
       bar.querySelectorAll(".cat-pill").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -456,93 +923,147 @@
     function filteredApps() {
       const q = state.query.trim().toLowerCase();
       return state.apps.filter((app) => {
-        if (state.tab === "trusted" && app.trust_score < 70) return false;
+        if (state.tab === "trusted" && (app.trust_score || 0) < 70) return false;
         if (state.tab === "new" && app.trust_tier !== "fresh") return false;
         if (state.category !== "All" && app.category !== state.category) return false;
         if (!q) return true;
         return (
-          app.name.toLowerCase().includes(q) ||
-          app.category.toLowerCase().includes(q) ||
-          app.developer.toLowerCase().includes(q)
+          (app.name || "").toLowerCase().includes(q) ||
+          (app.category || "").toLowerCase().includes(q) ||
+          (app.developer || "").toLowerCase().includes(q)
         );
       }).sort((a, b) => (b.stars || 0) - (a.stars || 0) || (b.trust_score || 0) - (a.trust_score || 0));
     }
 
     function render() {
       const grid = document.getElementById("grid");
+      const empty = document.getElementById("empty");
       const apps = filteredApps();
+      document.getElementById("list-sub").textContent = apps.length === state.apps.length
+        ? "Sorted by stars"
+        : `${apps.length} of ${state.apps.length} apps`;
       if (!apps.length) {
-        grid.innerHTML = `<div class="empty">No apps match this filter.</div>`;
+        grid.innerHTML = "";
+        empty.hidden = false;
         return;
       }
+      empty.hidden = true;
       grid.innerHTML = apps.map((app, i) => `
-        <article class="card" data-tier="${app.trust_tier}" data-idx="${i}">
+        <article class="card" data-tier="${escapeHtml(app.trust_tier)}" data-idx="${i}" tabindex="0" role="button" aria-label="${escapeHtml(app.name)} by ${escapeHtml(app.developer)}">
           <div class="row">
-            <img class="icon" src="${app.icon_url}" alt="" loading="lazy" />
+            <img class="app-icon" src="${escapeHtml(app.icon_url)}" alt="" loading="lazy" />
             <div class="title-wrap">
-              <h3 class="name">${app.name}</h3>
-              <div class="subcat">${app.category}</div>
+              <h3 class="name">${escapeHtml(app.name)}</h3>
+              <div class="subcat">${escapeHtml(app.developer)} · ${escapeHtml(app.category)}</div>
             </div>
           </div>
+          <p class="tagline">${escapeHtml(app.tagline || "Open-source Android app on GitHub.")}</p>
           <div class="badges">
-            <span class="badge-stars">★ ${fmtStars(app.stars)}</span>
-            <span class="badge-rank">${rankLabel(app.trust_tier)}</span>
+            <span class="badge badge-stars">★ ${fmtStars(app.stars)}</span>
+            <span class="badge badge-rank">${rankLabel(app.trust_tier)}</span>
+            <span class="badge badge-license">${escapeHtml(app.license || "Custom")}</span>
           </div>
           <div class="actions">
-            <a class="btn-get" href="${app.apk_url}" onclick="event.stopPropagation()">GET</a>
-            <a class="btn-git" href="${app.github_url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">GitHub ↗</a>
+            <a class="btn btn-primary" href="${escapeHtml(app.apk_url)}" onclick="event.stopPropagation()">Get APK</a>
+            <a class="btn btn-ghost btn-icon" href="${escapeHtml(app.github_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" aria-label="Open ${escapeHtml(app.name)} on GitHub">GitHub ↗</a>
           </div>
         </article>
       `).join("");
 
+      wireIconFallbacks(grid);
       grid.querySelectorAll(".card").forEach((el) => {
-        el.addEventListener("click", () => openSheet(apps[Number(el.dataset.idx)]));
+        const app = apps[Number(el.dataset.idx)];
+        el.addEventListener("click", () => openSheet(app));
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openSheet(app);
+          }
+        });
       });
     }
 
     function openSheet(app) {
       const c = app.checks || {};
-      const checks = [
-        `★ ${fmtStars(app.stars)}`,
-        `${rankLabel(app.trust_tier)} · ${app.trust_score}`,
-        c.oss_license ? `✓ ${app.license}` : app.license,
-        `APK ${app.apk_size_mb} MB`,
-      ];
-      if (c.fdroid_listed) checks.push("✓ F-Droid");
-      else if (c.checksum) checks.push("✓ SHA-256");
+      const checks = [];
+      if (c.oss_license) checks.push(`<span class="pill ok">✓ ${escapeHtml(app.license)} license</span>`);
+      else checks.push(`<span class="pill">${escapeHtml(app.license || "Custom")} license</span>`);
+      if (c.fdroid_listed) checks.push(`<span class="pill ok">✓ F-Droid listed</span>`);
+      if (c.checksum) checks.push(`<span class="pill ok">✓ SHA-256 checksum</span>`);
+      if (c.active) checks.push(`<span class="pill ok">✓ Active project</span>`);
+      if (c.apk_release) checks.push(`<span class="pill ok">✓ APK release</span>`);
 
-      document.getElementById("sheet").innerHTML = `
+      const sheet = document.getElementById("sheet");
+      sheet.innerHTML = `
+        <button class="sheet-close" type="button" aria-label="Close details" onclick="closeSheet()">×</button>
         <div class="row">
-          <img class="icon" src="${app.icon_url}" alt="" style="width:60px;height:60px;" />
+          <img class="app-icon" src="${escapeHtml(app.icon_url)}" alt="" />
           <div class="title-wrap">
-            <h3 class="name" style="font-size:19px;">${app.name}</h3>
-            <div class="subcat">${app.developer} · ${app.version} · ${app.category}</div>
+            <h3 class="name" id="sheet-name">${escapeHtml(app.name)}</h3>
+            <div class="subcat">${escapeHtml(app.developer)} · v${escapeHtml(app.version)} · ${escapeHtml(app.category)}</div>
           </div>
         </div>
-        <p class="tagline">${app.tagline}</p>
-        <div class="checks">${checks.map((t) => `<span class="pill">${t}</span>`).join("")}</div>
-        <div class="sheet-actions">
-          <a class="primary" href="${app.apk_url}">Download APK</a>
-          <a class="secondary" href="${app.github_url}" target="_blank" rel="noopener">GitHub ↗</a>
+        <p class="sheet-tagline">${escapeHtml(app.tagline || "Open-source Android app on GitHub.")}</p>
+        <div class="stat-grid">
+          <div class="stat-tile"><b>★ ${fmtStars(app.stars)}</b><span>Stars</span></div>
+          <div class="stat-tile"><b>${escapeHtml(app.trust_score)}/100</b><span>${rankLabel(app.trust_tier)} trust</span></div>
+          <div class="stat-tile"><b>${escapeHtml(app.apk_size_mb)} MB</b><span>APK size</span></div>
         </div>
-        <div class="footer-note">Full README &amp; source live on GitHub.</div>
+        <div class="checks">${checks.join("")}</div>
+        <div class="sheet-actions">
+          <a class="btn btn-primary" href="${escapeHtml(app.apk_url)}">Download APK</a>
+          <a class="btn btn-ghost" href="${escapeHtml(app.github_url)}" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+        <div class="footer-note">Full README, issues &amp; source live on GitHub.</div>
       `;
+      wireIconFallbacks(sheet);
       document.getElementById("backdrop").classList.add("open");
+      document.body.classList.add("sheet-open");
+      const closeBtn = sheet.querySelector(".sheet-close");
+      if (closeBtn) closeBtn.focus();
     }
 
-    document.getElementById("backdrop").addEventListener("click", (e) => {
-      if (e.target.id === "backdrop") e.currentTarget.classList.remove("open");
+    function closeSheet() {
+      document.getElementById("backdrop").classList.remove("open");
+      document.body.classList.remove("sheet-open");
+    }
+
+    const searchInput = document.getElementById("search");
+    const searchClear = document.getElementById("search-clear");
+
+    function syncSearch() {
+      state.query = searchInput.value;
+      searchClear.hidden = !state.query;
+      render();
+    }
+
+    searchInput.addEventListener("input", syncSearch);
+    searchClear.addEventListener("click", () => {
+      searchInput.value = "";
+      syncSearch();
+      searchInput.focus();
     });
 
-    document.getElementById("search").addEventListener("input", (e) => {
-      state.query = e.target.value;
-      render();
+    document.getElementById("backdrop").addEventListener("click", (e) => {
+      if (e.target.id === "backdrop") closeSheet();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeSheet();
+      if (e.key === "/" && document.activeElement !== searchInput && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) {
+        e.preventDefault();
+        searchInput.focus();
+      }
     });
 
     document.querySelectorAll(".tab").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab").forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
         btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
         state.tab = btn.dataset.tab;
         render();
       });

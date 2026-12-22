@@ -7,17 +7,21 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
@@ -30,8 +34,6 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -50,12 +52,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.foldstore.data.AppInstallState
 import com.foldstore.data.CatalogLogic
@@ -89,269 +95,142 @@ fun StoreScreen(
         onDismissMessage()
     }
 
+    val categoryCounts = remember(state.allApps) {
+        state.allApps.groupingBy { it.app.category }.eachCount()
+    }
+    val appCount = state.allApps.size
+    val verifiedCount = remember(state.allApps) {
+        state.allApps.count { it.app.trustTier == "verified" }
+    }
+    val categoryCount = remember(state.allApps) {
+        state.allApps.map { it.app.category }.distinct().size
+    }
+
+    val sectionTitle = when {
+        state.query.isNotBlank() -> "Search results"
+        state.selectedTab == StoreTab.DISCOVER -> "Top apps"
+        state.selectedTab == StoreTab.TRUSTED -> "Trusted picks"
+        state.selectedTab == StoreTab.NEW -> "New arrivals"
+        else -> "Installed apps"
+    }
+    val sectionSubtitle = when {
+        state.isLoading || state.allApps.isEmpty() -> ""
+        state.visibleApps.size == state.allApps.size -> "Sorted by stars"
+        else -> "${state.visibleApps.size} of ${state.allApps.size} apps"
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
-        Column(
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minSize = 172.dp),
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 28.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // Anime Sparkle Header
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                AnimeStarLogo(modifier = Modifier.size(30.dp))
-                Spacer(modifier = Modifier.width(10.dp))
-                Column {
-                    Text(
-                        text = "FoldStore",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                    Text(
-                        text = "TOP 10 BY STARS · OSS",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                Spacer(modifier = Modifier.weight(1f))
-                if (state.isRefreshing) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp,
-                    )
-                } else {
-                    IconButton(onClick = onRefresh) {
-                        Icon(
-                            imageVector = Icons.Outlined.Refresh,
-                            contentDescription = "Refresh catalog",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                StoreTopBar(
+                    isRefreshing = state.isRefreshing,
+                    onRefresh = onRefresh,
+                )
             }
 
-            // In-app self-update banner (FoldStore itself)
             state.selfUpdate?.let { update ->
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .padding(bottom = 10.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)),
-                ) {
-                    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "FoldStore ${update.version} available",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                                Text(
-                                    text = "Update inside the app — no GitHub download needed",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            if (state.selfUpdateProgress == null) {
-                                Button(
-                                    onClick = onUpdateFoldStore,
-                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
-                                    shape = RoundedCornerShape(10.dp),
-                                ) {
-                                    Text("UPDATE", fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        }
-                        val progress = state.selfUpdateProgress
-                        if (progress != null) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            LinearProgressIndicator(
-                                progress = { progress },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .clip(RoundedCornerShape(3.dp)),
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = "Downloading FoldStore update… ${(progress * 100).toInt()}%",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        } else {
-                            TextButton(
-                                onClick = onDismissSelfUpdate,
-                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
-                            ) {
-                                Text("Later", style = MaterialTheme.typography.labelSmall)
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Cel-Shaded Search Bar
-            OutlinedTextField(
-                value = state.query,
-                onValueChange = onQueryChange,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                singleLine = true,
-                placeholder = { Text("Search apps or devs…") },
-                leadingIcon = {
-                    Icon(Icons.Outlined.Search, contentDescription = null)
-                },
-                trailingIcon = {
-                    if (state.query.isNotEmpty()) {
-                        IconButton(onClick = { onQueryChange("") }) {
-                            Icon(Icons.Outlined.Close, contentDescription = "Clear search")
-                        }
-                    }
-                },
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                    focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                ),
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Primary Rank Tabs (Discover / Trusted / New / Installed)
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(StoreTab.entries) { tab ->
-                    val selected = tab == state.selectedTab
-                    FilterChip(
-                        selected = selected,
-                        onClick = { onSelectTab(tab) },
-                        label = {
-                            Text(
-                                text = tab.label.uppercase(),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        },
-                        shape = RoundedCornerShape(10.dp),
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primary,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = selected,
-                            borderColor = MaterialTheme.colorScheme.outlineVariant,
-                            selectedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                            borderWidth = 1.5.dp,
-                            selectedBorderWidth = 1.5.dp,
-                        ),
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    SelfUpdateBanner(
+                        version = update.version,
+                        progress = state.selfUpdateProgress,
+                        onUpdate = onUpdateFoldStore,
+                        onDismiss = onDismissSelfUpdate,
                     )
                 }
             }
 
-            // Category Pills (All + every category with top-10 count)
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                items(state.categories) { cat ->
-                    val selected = cat == state.selectedCategory
-                    FilterChip(
-                        selected = selected,
-                        onClick = { onSelectCategory(cat) },
-                        label = {
-                            Text(
-                                text = cat,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            )
-                        },
-                        shape = RoundedCornerShape(50),
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f),
-                            selectedLabelColor = MaterialTheme.colorScheme.onBackground,
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
-                        border = null,
-                    )
-                }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                HeroCard(
+                    appCount = appCount,
+                    verifiedCount = verifiedCount,
+                    categoryCount = categoryCount,
+                    isLoading = state.isLoading,
+                )
             }
 
-            // Main Grid
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = 6.dp),
-            ) {
-                when {
-                    state.isLoading -> {
-                        CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                    }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                SearchField(
+                    query = state.query,
+                    onQueryChange = onQueryChange,
+                )
+            }
 
-                    state.error != null && state.allApps.isEmpty() -> {
-                        Column(
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                RankTabs(
+                    selectedTab = state.selectedTab,
+                    onSelectTab = onSelectTab,
+                )
+            }
+
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                CategoryPills(
+                    categories = state.categories,
+                    selectedCategory = state.selectedCategory,
+                    counts = categoryCounts,
+                    totalCount = appCount,
+                    onSelectCategory = onSelectCategory,
+                )
+            }
+
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                SectionHeader(
+                    title = sectionTitle,
+                    subtitle = sectionSubtitle,
+                )
+            }
+
+            when {
+                state.isLoading -> {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Box(
                             modifier = Modifier
-                                .align(Alignment.Center)
-                                .padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
+                                .fillMaxWidth()
+                                .padding(vertical = 48.dp),
+                            contentAlignment = Alignment.Center,
                         ) {
-                            Text(
-                                text = state.error,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(32.dp),
+                                strokeWidth = 3.dp,
                             )
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Button(onClick = onRefresh) {
-                                Text("Retry")
-                            }
                         }
                     }
+                }
 
-                    state.visibleApps.isEmpty() -> {
-                        Text(
-                            text = "No apps in this category yet.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.align(Alignment.Center),
+                state.error != null && state.allApps.isEmpty() -> {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        ErrorState(
+                            message = state.error ?: "Failed to load catalog",
+                            onRetry = onRefresh,
                         )
                     }
+                }
 
-                    else -> {
-                        LazyVerticalGrid(
-                            columns = GridCells.Adaptive(minSize = 165.dp),
-                            contentPadding = PaddingValues(16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(16.dp),
-                        ) {
-                            items(state.visibleApps, key = { it.app.id }) { item ->
-                                AppGridCard(
-                                    item = item,
-                                    progress = state.downloadProgress[item.app.id],
-                                    onCardClick = { onOpenDetail(item) },
-                                    onActionClick = { onPrimaryAction(item) },
-                                    onGitHubClick = { onOpenGitHub(item.app.githubUrl) },
-                                )
-                            }
-                        }
+                state.visibleApps.isEmpty() -> {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        EmptyState(hasQuery = state.query.isNotBlank())
+                    }
+                }
+
+                else -> {
+                    items(state.visibleApps, key = { it.app.id }) { item ->
+                        AppGridCard(
+                            item = item,
+                            progress = state.downloadProgress[item.app.id],
+                            onCardClick = { onOpenDetail(item) },
+                            onActionClick = { onPrimaryAction(item) },
+                            onGitHubClick = { onOpenGitHub(item.app.githubUrl) },
+                        )
                     }
                 }
             }
@@ -370,6 +249,490 @@ fun StoreScreen(
 }
 
 @Composable
+private fun StoreTopBar(
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AnimeStarLogo(modifier = Modifier.size(38.dp))
+        Spacer(modifier = Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "FoldStore",
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            Text(
+                text = "OPEN-SOURCE ANDROID APP STORE",
+                style = MaterialTheme.typography.labelSmall,
+                letterSpacing = 0.7.sp,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        if (isRefreshing) {
+            Box(
+                modifier = Modifier.size(40.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp,
+                )
+            }
+        } else {
+            Surface(
+                onClick = onRefresh,
+                modifier = Modifier.size(40.dp),
+                shape = RoundedCornerShape(13.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shadowElevation = 1.dp,
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Refresh,
+                        contentDescription = "Refresh catalog",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SelfUpdateBanner(
+    version: String,
+    progress: Float?,
+    onUpdate: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)),
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "FoldStore $version available",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = "Update inside the app — no GitHub download needed",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (progress == null) {
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Button(
+                        onClick = onUpdate,
+                        modifier = Modifier.height(36.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+                    ) {
+                        Text(
+                            text = "UPDATE",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+            }
+            if (progress != null) {
+                Spacer(modifier = Modifier.height(10.dp))
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(3.dp)),
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Downloading FoldStore update… ${(progress * 100).toInt()}%",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                Spacer(modifier = Modifier.height(2.dp))
+                TextButton(
+                    onClick = onDismiss,
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                ) {
+                    Text("Later", style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroCard(
+    appCount: Int,
+    verifiedCount: Int,
+    categoryCount: Int,
+    isLoading: Boolean,
+) {
+    val shape = RoundedCornerShape(26.dp)
+    val gradient = Brush.linearGradient(
+        listOf(
+            Color(0xFFE0247A),
+            Color(0xFFB0165C),
+            Color(0xFF8E1449),
+        ),
+    )
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(gradient)
+            .drawBehind {
+                drawCircle(
+                    color = Color.White.copy(alpha = 0.12f),
+                    radius = size.width * 0.30f,
+                    center = Offset(size.width * 0.94f, -size.height * 0.08f),
+                )
+                drawCircle(
+                    color = Color.White.copy(alpha = 0.08f),
+                    radius = size.width * 0.22f,
+                    center = Offset(size.width * 0.02f, size.height * 1.04f),
+                )
+            }
+            .padding(horizontal = 20.dp, vertical = 18.dp),
+    ) {
+        Column {
+            Text(
+                text = "FOLDSTORE CATALOG",
+                style = MaterialTheme.typography.labelSmall,
+                letterSpacing = 1.2.sp,
+                color = Color.White.copy(alpha = 0.84f),
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "Open-source apps you can trust.",
+                style = MaterialTheme.typography.titleLarge,
+                color = Color.White,
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Curated by stars, license safety and release checks.",
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.White.copy(alpha = 0.88f),
+            )
+            Spacer(modifier = Modifier.height(14.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                HeroStat(
+                    value = if (isLoading) "—" else appCount.toString(),
+                    label = "Apps",
+                    modifier = Modifier.weight(1f),
+                )
+                HeroStat(
+                    value = if (isLoading) "—" else verifiedCount.toString(),
+                    label = "Verified",
+                    modifier = Modifier.weight(1f),
+                )
+                HeroStat(
+                    value = if (isLoading) "—" else categoryCount.toString(),
+                    label = "Categories",
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroStat(
+    value: String,
+    label: String,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color.White.copy(alpha = 0.16f))
+            .padding(horizontal = 4.dp, vertical = 9.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp),
+            fontWeight = FontWeight.ExtraBold,
+            color = Color.White,
+            maxLines = 1,
+        )
+        Text(
+            text = label.uppercase(),
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, letterSpacing = 0.5.sp),
+            color = Color.White.copy(alpha = 0.86f),
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        placeholder = {
+            Text(
+                text = "Search apps, categories or devs…",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        },
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Outlined.Search,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+        },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(
+                        imageVector = Icons.Outlined.Close,
+                        contentDescription = "Clear search",
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+        },
+        shape = RoundedCornerShape(50),
+        textStyle = MaterialTheme.typography.bodyMedium,
+        colors = OutlinedTextFieldDefaults.colors(
+            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+            focusedContainerColor = MaterialTheme.colorScheme.surface,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            cursorColor = MaterialTheme.colorScheme.primary,
+        ),
+    )
+}
+
+@Composable
+private fun RankTabs(
+    selectedTab: StoreTab,
+    onSelectTab: (StoreTab) -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
+    ) {
+        Row(
+            modifier = Modifier.padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            StoreTab.entries.forEach { tab ->
+                val selected = tab == selectedTab
+                Surface(
+                    onClick = { onSelectTab(tab) },
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(50),
+                    color = if (selected) MaterialTheme.colorScheme.surface else Color.Transparent,
+                    border = if (selected) {
+                        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    } else {
+                        null
+                    },
+                    shadowElevation = if (selected) 1.dp else 0.dp,
+                ) {
+                    Box(
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 9.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = tab.label.uppercase(),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = if (selected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CategoryPills(
+    categories: List<String>,
+    selectedCategory: String,
+    counts: Map<String, Int>,
+    totalCount: Int,
+    onSelectCategory: (String) -> Unit,
+) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+        items(categories, key = { it }) { cat ->
+            val selected = cat == selectedCategory
+            val count = if (cat == "All") totalCount else counts[cat] ?: 0
+            Surface(
+                onClick = { onSelectCategory(cat) },
+                shape = RoundedCornerShape(50),
+                color = if (selected) {
+                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f)
+                } else {
+                    MaterialTheme.colorScheme.surface
+                },
+                border = BorderStroke(
+                    1.dp,
+                    if (selected) {
+                        MaterialTheme.colorScheme.secondary.copy(alpha = 0.32f)
+                    } else {
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.8f)
+                    },
+                ),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = cat,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.onSurface
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = count.toString(),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.secondary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionHeader(
+    title: String,
+    subtitle: String,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.weight(1f),
+        )
+        if (subtitle.isNotBlank()) {
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ErrorState(
+    message: String,
+    onRetry: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 36.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        Button(
+            onClick = onRetry,
+            shape = RoundedCornerShape(14.dp),
+        ) {
+            Text("Retry", fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun EmptyState(hasQuery: Boolean) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 36.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = if (hasQuery) "No apps match this filter." else "No apps in this category yet.",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Try another category, rank tab or search term.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
 private fun AppGridCard(
     item: StoreAppUi,
     progress: Float?,
@@ -384,6 +747,7 @@ private fun AppGridCard(
     AnimeCard(
         accentColor = tierColor,
         onClick = onCardClick,
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
             modifier = Modifier
@@ -398,12 +762,12 @@ private fun AppGridCard(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(48.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .border(
-                            1.5.dp,
+                            1.dp,
                             MaterialTheme.colorScheme.outlineVariant,
-                            RoundedCornerShape(12.dp),
+                            RoundedCornerShape(14.dp),
                         ),
                 )
                 Spacer(modifier = Modifier.width(10.dp))
@@ -415,61 +779,68 @@ private fun AppGridCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(1.dp))
                     Text(
-                        text = app.category,
+                        text = "${app.developer} · ${app.category}",
                         style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
 
-            // Crisp Anime Stars + Rank row (minimal text!)
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
+            Text(
+                text = app.tagline.ifBlank { "Open-source Android app on GitHub." },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.heightIn(min = 34.dp),
+            )
+
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = gold.copy(alpha = 0.16f),
-                    border = BorderStroke(1.dp, gold.copy(alpha = 0.45f)),
-                ) {
-                    Text(
-                        text = "★ ${CatalogLogic.formatStars(app.stars)}",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = gold,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                    )
-                }
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = tierColor.copy(alpha = 0.15f),
-                ) {
-                    Text(
-                        text = CatalogLogic.rankLabel(app.trustTier),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = tierColor,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                    )
-                }
+                CardBadge(
+                    text = "★ ${CatalogLogic.formatStars(app.stars)}",
+                    color = gold,
+                    filled = true,
+                )
+                CardBadge(
+                    text = CatalogLogic.rankLabel(app.trustTier),
+                    color = tierColor,
+                    filled = true,
+                )
+                CardBadge(
+                    text = app.license.ifBlank { "Custom" },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    filled = false,
+                )
             }
 
             if (progress != null) {
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(3.dp)),
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(3.dp)),
+                    )
+                    Text(
+                        text = "Downloading… ${(progress * 100).toInt()}%",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             } else {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     val label = when (item.installState) {
                         AppInstallState.NOT_INSTALLED -> "GET"
@@ -478,36 +849,42 @@ private fun AppGridCard(
                     }
                     Button(
                         onClick = onActionClick,
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(38.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary,
                         ),
-                        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier.height(32.dp),
                     ) {
                         Text(
                             text = label,
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
+                            maxLines = 1,
                         )
                     }
 
                     Surface(
                         onClick = onGitHubClick,
-                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.size(38.dp),
+                        shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Code,
-                            contentDescription = "Open GitHub",
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier
-                                .padding(6.dp)
-                                .size(17.dp),
-                        )
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Code,
+                                contentDescription = "Open GitHub",
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -516,49 +893,75 @@ private fun AppGridCard(
 }
 
 @Composable
+private fun CardBadge(
+    text: String,
+    color: Color,
+    filled: Boolean,
+) {
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = if (filled) color.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surfaceVariant,
+        border = BorderStroke(
+            1.dp,
+            if (filled) color.copy(alpha = 0.28f) else MaterialTheme.colorScheme.outlineVariant,
+        ),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = color,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+        )
+    }
+}
+
+@Composable
 private fun AnimeStarLogo(modifier: Modifier = Modifier) {
-    val primary = MaterialTheme.colorScheme.primary
-    val secondary = MaterialTheme.colorScheme.secondary
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        val backStar = Path().apply {
-            moveTo(w * 0.55f, h * 0.08f)
-            lineTo(w * 0.68f, h * 0.4f)
-            lineTo(w * 0.96f, h * 0.55f)
-            lineTo(w * 0.68f, h * 0.68f)
-            lineTo(w * 0.55f, h * 0.96f)
-            lineTo(w * 0.42f, h * 0.68f)
-            lineTo(w * 0.14f, h * 0.55f)
-            lineTo(w * 0.42f, h * 0.4f)
-            close()
-        }
-        drawPath(backStar, color = secondary)
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(13.dp))
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        Color(0xFFE0247A),
+                        Color(0xFFA8145A),
+                    ),
+                ),
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(8.dp),
+        ) {
+            val w = size.width
+            val h = size.height
+            val cx = w / 2f
+            val cy = h / 2f
 
-        val frontStar = Path().apply {
-            moveTo(w * 0.48f, h * 0.04f)
-            lineTo(w * 0.6f, h * 0.36f)
-            lineTo(w * 0.9f, h * 0.48f)
-            lineTo(w * 0.6f, h * 0.6f)
-            lineTo(w * 0.48f, h * 0.92f)
-            lineTo(w * 0.36f, h * 0.6f)
-            lineTo(w * 0.06f, h * 0.48f)
-            lineTo(w * 0.36f, h * 0.36f)
-            close()
-        }
-        drawPath(frontStar, color = primary)
+            fun sparkle(scale: Float): Path {
+                val rx = (w / 2f) * scale
+                val ry = (h / 2f) * scale
+                val inner = 0.26f
+                return Path().apply {
+                    moveTo(cx, cy - ry)
+                    lineTo(cx + rx * inner, cy - ry * inner)
+                    lineTo(cx + rx, cy)
+                    lineTo(cx + rx * inner, cy + ry * inner)
+                    lineTo(cx, cy + ry)
+                    lineTo(cx - rx * inner, cy + ry * inner)
+                    lineTo(cx - rx, cy)
+                    lineTo(cx - rx * inner, cy - ry * inner)
+                    close()
+                }
+            }
 
-        val core = Path().apply {
-            moveTo(w * 0.48f, h * 0.3f)
-            lineTo(w * 0.54f, h * 0.43f)
-            lineTo(w * 0.67f, h * 0.48f)
-            lineTo(w * 0.54f, h * 0.53f)
-            lineTo(w * 0.48f, h * 0.66f)
-            lineTo(w * 0.42f, h * 0.53f)
-            lineTo(w * 0.29f, h * 0.48f)
-            lineTo(w * 0.42f, h * 0.43f)
-            close()
+            drawPath(sparkle(1f), color = Color.White.copy(alpha = 0.95f))
+            drawPath(sparkle(0.46f), color = Color(0xFFE0247A))
         }
-        drawPath(core, color = Color.White)
     }
 }
