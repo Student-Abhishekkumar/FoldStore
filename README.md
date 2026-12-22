@@ -116,9 +116,15 @@ queries GitHub Releases (`/releases/latest`). If the release tag is newer than t
 to `FoldStore.sha256`), and opens Android's installer — no browser/GitHub download needed.
 
 **Persistent signing key (required so updates install over the existing app):** CI builds must
-use the same keystore every time. If `FOLDSTORE_KEYSTORE_BASE64` is not set the workflow falls
-back to a one-off generated key, and Android will reject updates with a signature mismatch.
-One-time setup:
+use the same keystore every time. The workflow uses `FOLDSTORE_KEYSTORE_BASE64` when that secret
+exists; otherwise it falls back to the CI keystore committed at
+`android/ci/foldstore-release.keystore.b64`. That fallback needs no GitHub setup, but because
+this repository is public the key is public too — anyone could sign a fake APK with the same
+package name (they still cannot publish to this repo's Releases). To move to a private key
+later, set the secrets below; the signing certificate will change once, so uninstall/reinstall
+once at that point.
+
+Private-key setup (optional, recommended for real distribution):
 
 ```powershell
 keytool -genkeypair -v -keystore foldstore-release.keystore -storepass <password> `
