@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Themed-icon silhouette: F + download badge with arrow cutout -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,25 H42 A4,4 0 0 1 46,29 V79 A4,4 0 0 1 42,83 H36 A4,4 0 0 1 32,79 V29 A4,4 0 0 1 36,25 Z M44,25 H76 A4,4 0 0 1 80,29 V35 A4,4 0 0 1 76,39 H44 Z M44,47 H66 A4,4 0 0 1 70,51 V57 A4,4 0 0 1 66,61 H44 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M71,69 m-13,0 a13,13 0 1 1 26,0 a13,13 0 1 1 -26,0 Z M68.5,60 H73.5 V67.5 H78.5 L71,76 L63.5,67.5 H68.5 Z" />
+</vector>

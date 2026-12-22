@@ -1,62 +1,87 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Left stem of F: vertical rectangle, sakura pink #FF4081 -->
+
+    <!-- Bold folded-ribbon "F" (sakura gradient) -->
+    <!-- Stem -->
+    <path android:pathData="M36,25 H42 A4,4 0 0 1 46,29 V79 A4,4 0 0 1 42,83 H36 A4,4 0 0 1 32,79 V29 A4,4 0 0 1 36,25 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="32"
+                android:startY="25"
+                android:endX="46"
+                android:endY="83"
+                android:startColor="#FF7AB0"
+                android:centerColor="#FF4081"
+                android:endColor="#E11D5F" />
+        </aapt:attr>
+    </path>
+
+    <!-- Top arm -->
+    <path android:pathData="M44,25 H76 A4,4 0 0 1 80,29 V35 A4,4 0 0 1 76,39 H44 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="44"
+                android:startY="25"
+                android:endX="80"
+                android:endY="39"
+                android:startColor="#FF8FBD"
+                android:endColor="#FF4081" />
+        </aapt:attr>
+    </path>
+
+    <!-- Middle arm -->
+    <path android:pathData="M44,47 H66 A4,4 0 0 1 70,51 V57 A4,4 0 0 1 66,61 H44 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="44"
+                android:startY="47"
+                android:endX="70"
+                android:endY="61"
+                android:startColor="#FF6BA3"
+                android:endColor="#FF4081" />
+        </aapt:attr>
+    </path>
+
+    <!-- Fold crease highlights -->
     <path
-        android:fillColor="#FF4081"
-        android:pathData="M30,24 L42,24 L42,90 L30,90 Z" />
-    <!-- Top bar of F: horizontal rectangle, sakura pink #FF4081 -->
-    <path
-        android:fillColor="#FF4081"
-        android:pathData="M42,24 L90,24 L90,36 L42,36 Z" />
-    <!-- Middle bar of F: segmented blocks (construction incomplete), sakura pink #FF4081 -->
-    <path
-        android:fillColor="#FF4081"
-        android:pathData="M30,58 L48,58 L48,70 L30,70 Z" />
-    <path
-        android:fillColor="#FF4081"
-        android:pathData="M62,58 L74,58 L74,70 L62,70 Z" />
-    <!-- APK block 1 (assembled): cyan cube #22D3EE with android dark #0E0D1C symbol -->
-    <path
-        android:fillColor="#22D3EE"
-        android:pathData="M78,82 L96,82 L96,94 L78,94 Z" />
-    <path
-        android:fillColor="#0E0D1C"
-        android:pathData="M83,87 L88,87 L88,89 L86,89 L86,91 L84,91 L84,89 L83,89 Z" />
-    <!-- APK block 2 (assembled): cyan cube #22D3EE -->
-    <path
-        android:fillColor="#22D3EE"
-        android:pathData="M84,24 L96,24 L96,36 L84,36 Z" />
-    <path
-        android:fillColor="#0E0D1C"
-        android:pathData="M89,29 L94,29 L94,31 L92,31 L92,33 L90,33 L90,31 L89,31 Z" />
-    <!-- APK block 3 (floating, toward middle bar): cyan cube #22D3EE -->
-    <path
-        android:fillColor="#22D3EE"
-        android:pathData="M74,54 L86,54 L86,66 L74,66 Z" />
-    <path
-        android:fillColor="#0E0D1C"
-        android:pathData="M79,59 L84,59 L84,61 L82,61 L82,63 L80,63 L80,61 L79,61 Z" />
-    <!-- APK block 4 (floating, toward middle bar): cyan cube #22D3EE -->
-    <path
-        android:fillColor="#22D3EE"
-        android:pathData="M84,66 L96,66 L96,78 L84,78 Z" />
-    <path
-        android:fillColor="#0E0D1C"
-        android:pathData="M89,71 L94,71 L94,73 L92,73 L92,75 L90,75 L90,73 L89,73 Z" />
-    <!-- Sparkle 1: white four-point star #FFFFFF -->
+        android:fillColor="#40FFFFFF"
+        android:pathData="M45.5,27 H47.5 V37 H45.5 Z M45.5,49 H47.5 V59 H45.5 Z" />
+
+    <!-- Cyan download badge -->
+    <path android:pathData="M71,69 m-13,0 a13,13 0 1 1 26,0 a13,13 0 1 1 -26,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="58"
+                android:startY="56"
+                android:endX="84"
+                android:endY="82"
+                android:startColor="#7DEEFB"
+                android:centerColor="#22D3EE"
+                android:endColor="#00A6C4" />
+        </aapt:attr>
+    </path>
+    <!-- White download arrow -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M54,30 L54,34 L58,34 L58,38 L54,38 L54,42 L50,42 L50,38 L46,38 L46,34 L50,34 L50,30 Z" />
-    <!-- Sparkle 2: white four-point star #FFFFFF -->
+        android:pathData="M68.5,60 H73.5 V67.5 H78.5 L71,76 L63.5,67.5 H68.5 Z" />
+
+    <!-- Sparkles -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M74,80 L74,84 L78,84 L78,88 L74,88 L74,92 L70,92 L70,88 L66,88 L66,84 L70,84 L70,80 Z" />
-    <!-- Sparkle 3: white four-point star #FFFFFF -->
+        android:pathData="M28,26 Q28,31 33,31 Q28,31 28,36 Q28,31 23,31 Q28,31 28,26 Z" />
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M34,70 L34,74 L38,74 L38,78 L34,78 L34,82 L30,82 L30,78 L26,78 L26,74 L30,74 L30,70 Z" />
+        android:fillColor="#B8F6FF"
+        android:pathData="M82,29 Q82,33 86,33 Q82,33 82,37 Q82,33 78,33 Q82,33 82,29 Z" />
+    <path
+        android:fillColor="#FFD1E3"
+        android:pathData="M26,64 Q26,67 29,67 Q26,67 26,70 Q26,67 23,67 Q26,67 26,64 Z" />
 </vector>
