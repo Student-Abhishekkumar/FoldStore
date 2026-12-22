@@ -7,8 +7,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,10 +25,14 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -38,6 +40,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -122,13 +127,19 @@ fun StoreScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        bottomBar = {
+            StoreBottomBar(
+                selectedTab = state.selectedTab,
+                onSelectTab = onSelectTab,
+            )
+        },
     ) { padding ->
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 172.dp),
+            columns = GridCells.Fixed(2),
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 28.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 18.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -163,13 +174,6 @@ fun StoreScreen(
                 SearchField(
                     query = state.query,
                     onQueryChange = onQueryChange,
-                )
-            }
-
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                RankTabs(
-                    selectedTab = state.selectedTab,
-                    onSelectTab = onSelectTab,
                 )
             }
 
@@ -259,19 +263,13 @@ private fun StoreTopBar(
             .padding(top = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AnimeStarLogo(modifier = Modifier.size(38.dp))
+        AnimeStarLogo(modifier = Modifier.size(36.dp))
         Spacer(modifier = Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = "FoldStore",
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onBackground,
-            )
-            Text(
-                text = "OPEN-SOURCE ANDROID APP STORE",
-                style = MaterialTheme.typography.labelSmall,
-                letterSpacing = 0.7.sp,
-                color = MaterialTheme.colorScheme.primary,
             )
         }
         if (isRefreshing) {
@@ -305,6 +303,54 @@ private fun StoreTopBar(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun StoreBottomBar(
+    selectedTab: StoreTab,
+    onSelectTab: (StoreTab) -> Unit,
+) {
+    NavigationBar(
+        containerColor = MaterialTheme.colorScheme.surface,
+        tonalElevation = 0.dp,
+    ) {
+        StoreTab.entries.forEach { tab ->
+            val selected = tab == selectedTab
+            val icon = when (tab) {
+                StoreTab.DISCOVER -> Icons.Outlined.Explore
+                StoreTab.TRUSTED -> Icons.Outlined.Verified
+                StoreTab.NEW -> Icons.Outlined.NewReleases
+                StoreTab.INSTALLED -> Icons.Outlined.Apps
+            }
+            NavigationBarItem(
+                selected = selected,
+                onClick = { onSelectTab(tab) },
+                icon = {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = tab.label,
+                        modifier = Modifier.size(22.dp),
+                    )
+                },
+                label = {
+                    Text(
+                        text = tab.label,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
+            )
         }
     }
 }
@@ -500,7 +546,7 @@ private fun SearchField(
         singleLine = true,
         placeholder = {
             Text(
-                text = "Search apps, categories or devs…",
+                text = "Search apps or categories",
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
@@ -532,58 +578,6 @@ private fun SearchField(
             cursorColor = MaterialTheme.colorScheme.primary,
         ),
     )
-}
-
-@Composable
-private fun RankTabs(
-    selectedTab: StoreTab,
-    onSelectTab: (StoreTab) -> Unit,
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(50),
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
-    ) {
-        Row(
-            modifier = Modifier.padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            StoreTab.entries.forEach { tab ->
-                val selected = tab == selectedTab
-                Surface(
-                    onClick = { onSelectTab(tab) },
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(50),
-                    color = if (selected) MaterialTheme.colorScheme.surface else Color.Transparent,
-                    border = if (selected) {
-                        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                    } else {
-                        null
-                    },
-                    shadowElevation = if (selected) 1.dp else 0.dp,
-                ) {
-                    Box(
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 9.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = tab.label.uppercase(),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = if (selected) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
-        }
-    }
 }
 
 @Composable
@@ -723,7 +717,7 @@ private fun EmptyState(hasQuery: Boolean) {
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Try another category, rank tab or search term.",
+                text = "Try another tab, category or search term.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -731,7 +725,6 @@ private fun EmptyState(hasQuery: Boolean) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AppGridCard(
     item: StoreAppUi,
@@ -752,8 +745,8 @@ private fun AppGridCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AsyncImage(
@@ -761,16 +754,16 @@ private fun AppGridCard(
                     contentDescription = app.name,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(14.dp))
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(12.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .border(
                             1.dp,
                             MaterialTheme.colorScheme.outlineVariant,
-                            RoundedCornerShape(14.dp),
+                            RoundedCornerShape(12.dp),
                         ),
                 )
-                Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = app.name,
@@ -779,9 +772,8 @@ private fun AppGridCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Spacer(modifier = Modifier.height(1.dp))
                     Text(
-                        text = "${app.developer} · ${app.category}",
+                        text = app.developer,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -797,12 +789,12 @@ private fun AppGridCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.heightIn(min = 34.dp),
+                modifier = Modifier.heightIn(min = 32.dp),
             )
 
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 CardBadge(
                     text = "★ ${CatalogLogic.formatStars(app.stars)}",
@@ -814,20 +806,15 @@ private fun AppGridCard(
                     color = tierColor,
                     filled = true,
                 )
-                CardBadge(
-                    text = app.license.ifBlank { "Custom" },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    filled = false,
-                )
             }
 
             if (progress != null) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     LinearProgressIndicator(
                         progress = { progress },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(6.dp)
+                            .height(5.dp)
                             .clip(RoundedCornerShape(3.dp)),
                     )
                     Text(
@@ -840,7 +827,7 @@ private fun AppGridCard(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     val label = when (item.installState) {
                         AppInstallState.NOT_INSTALLED -> "GET"
@@ -851,9 +838,9 @@ private fun AppGridCard(
                         onClick = onActionClick,
                         modifier = Modifier
                             .weight(1f)
-                            .height(38.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                            .height(34.dp),
+                        shape = RoundedCornerShape(11.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -869,8 +856,8 @@ private fun AppGridCard(
 
                     Surface(
                         onClick = onGitHubClick,
-                        modifier = Modifier.size(38.dp),
-                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.size(34.dp),
+                        shape = RoundedCornerShape(11.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     ) {
@@ -882,7 +869,7 @@ private fun AppGridCard(
                                 imageVector = Icons.Outlined.Code,
                                 contentDescription = "Open GitHub",
                                 tint = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.size(18.dp),
+                                modifier = Modifier.size(16.dp),
                             )
                         }
                     }
