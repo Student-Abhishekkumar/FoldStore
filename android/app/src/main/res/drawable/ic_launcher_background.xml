@@ -6,7 +6,7 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Sakura-pink brand gradient -->
+    <!-- Premium crimson-to-burgundy brand gradient -->
     <path android:pathData="M0,0 H108 V108 H0 Z">
         <aapt:attr name="android:fillColor">
             <gradient
@@ -15,9 +15,9 @@
                 android:startY="4"
                 android:endX="100"
                 android:endY="104"
-                android:startColor="#E62B82"
-                android:centerColor="#D81B70"
-                android:endColor="#A8145A" />
+                android:startColor="#C81E36"
+                android:centerColor="#9A1024"
+                android:endColor="#5E0A18" />
         </aapt:attr>
     </path>
 

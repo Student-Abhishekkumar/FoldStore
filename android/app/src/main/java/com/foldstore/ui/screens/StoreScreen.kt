@@ -437,9 +437,9 @@ private fun HeroCard(
     val shape = RoundedCornerShape(26.dp)
     val gradient = Brush.linearGradient(
         listOf(
-            Color(0xFFE0247A),
-            Color(0xFFB0165C),
-            Color(0xFF8E1449),
+            Color(0xFFC81E36),
+            Color(0xFF9A1024),
+            Color(0xFF5E0A18),
         ),
     )
     Box(
@@ -447,6 +447,7 @@ private fun HeroCard(
             .fillMaxWidth()
             .clip(shape)
             .background(gradient)
+            .border(1.dp, Color(0xFFE2B95C).copy(alpha = 0.55f), shape)
             .drawBehind {
                 drawCircle(
                     color = Color.White.copy(alpha = 0.12f),
@@ -466,7 +467,7 @@ private fun HeroCard(
                 text = "FOLDSTORE CATALOG",
                 style = MaterialTheme.typography.labelSmall,
                 letterSpacing = 1.2.sp,
-                color = Color.White.copy(alpha = 0.84f),
+                color = Color(0xFFF5D48A),
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
@@ -913,8 +914,8 @@ private fun AnimeStarLogo(modifier: Modifier = Modifier) {
             .background(
                 Brush.linearGradient(
                     listOf(
-                        Color(0xFFE0247A),
-                        Color(0xFFA8145A),
+                        Color(0xFFC81E36),
+                        Color(0xFF7E0B1C),
                     ),
                 ),
             ),
@@ -947,8 +948,8 @@ private fun AnimeStarLogo(modifier: Modifier = Modifier) {
                 }
             }
 
-            drawPath(sparkle(1f), color = Color.White.copy(alpha = 0.95f))
-            drawPath(sparkle(0.46f), color = Color(0xFFE0247A))
+            drawPath(sparkle(1f), color = Color(0xFFFFF4D0))
+            drawPath(sparkle(0.46f), color = Color(0xFF9A1024))
         }
     }
 }

@@ -5,9 +5,9 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Brand sparkle: four-point star with an inner cut-out -->
+    <!-- Premium gold sparkle: four-point star with an inner cut-out -->
     <path
-        android:fillColor="#F2FFFFFF"
+        android:fillColor="#FFF4D0"
         android:fillType="evenOdd"
         android:pathData="M54,26 L62,45 L82,54 L62,63 L54,82 L46,63 L26,54 L46,45 Z M54,41.6 L57.2,50.8 L66.4,54 L57.2,57.2 L54,66.4 L50.8,57.2 L41.6,54 L50.8,50.8 Z" />
 </vector>
