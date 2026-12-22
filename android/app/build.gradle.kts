@@ -23,8 +23,8 @@ android {
 
         // Catalog URLs — available in all build types.
         // Release uses GitHub Pages; debug uses emulator alias via buildConfigField override below.
-        buildConfigField("String", "CATALOG_URL", "\"https://student-abhishekkumar.github.io/FoldStore/catalog.json\"")
-        buildConfigField("String", "CATALOG_FALLBACK_URL", "\"https://student-abhishekkumar.github.io/FoldStore/catalog.json\"")
+        buildConfigField("String", "CATALOG_URL", "\"https://raw.githubusercontent.com/Student-Abhishekkumar/FoldStore/main/catalog.json\"")
+        buildConfigField("String", "CATALOG_FALLBACK_URL", "\"https://raw.githubusercontent.com/Student-Abhishekkumar/FoldStore/main/catalog.json\"")
     }
 
     signingConfigs {
