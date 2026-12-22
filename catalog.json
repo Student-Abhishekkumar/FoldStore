@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T13:38:57Z",
+  "generated_at": "2026-12-22T15:39:17Z",
   "per_category": 100,
   "categories": [
     "All",
@@ -14,7 +14,7 @@
     "System",
     "Tools"
   ],
-  "count": 92,
+  "count": 88,
   "apps": [
     {
       "id": "rustdesk/rustdesk",
@@ -29,7 +29,7 @@
       "apk_size_mb": 75.5,
       "apk_sha256": "29480c1083e07729482b9cc1f57e6305a1629b615767d3aa853e9d2ab58e7e12",
       "license": "AGPL-3.0",
-      "stars": 136920,
+      "stars": 136940,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -56,7 +56,7 @@
       "apk_size_mb": 44.7,
       "apk_sha256": "9e392521bab55d38a893b506da66700a5712b874fea63182932ed0b8aa8ccf2d",
       "license": "Apache-2.0",
-      "stars": 105558,
+      "stars": 105580,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -83,7 +83,7 @@
       "apk_size_mb": 241.8,
       "apk_sha256": "df52ef64ccc25cece27d4066af1832c293f051c6cd7490a19fa55ca1b2f702c6",
       "license": "AGPL-3.0",
-      "stars": 80776,
+      "stars": 80781,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -110,7 +110,7 @@
       "apk_size_mb": 278.5,
       "apk_sha256": "361ebd0249c2aecfafa73e65a093e602671bfc642739cb9f9214083ea13e620b",
       "license": "AGPL-3.0",
-      "stars": 69820,
+      "stars": 70013,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -137,7 +137,7 @@
       "apk_size_mb": 68.5,
       "apk_sha256": "561df11add49967981e4393db30344fea6ee76b72fca052db9a8114fb0ba9d7d",
       "license": "GPL-3.0",
-      "stars": 68232,
+      "stars": 68239,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -156,7 +156,7 @@
       "name": "Termux App",
       "developer": "termux",
       "tagline": "Termux - a terminal emulator application for Android OS extendible by variety…",
-      "category": "Dev",
+      "category": "Games",
       "icon_url": "https://raw.githubusercontent.com/termux/termux-app/master/fastlane/metadata/android/en-US/images/icon.png",
       "github_url": "https://github.com/termux/termux-app",
       "version": "v0.118.3",
@@ -164,7 +164,7 @@
       "apk_size_mb": 33.5,
       "apk_sha256": null,
       "license": "Custom",
-      "stars": 67635,
+      "stars": 67638,
       "trust_score": 80,
       "trust_tier": "verified",
       "checks": {
@@ -191,7 +191,7 @@
       "apk_size_mb": 90.4,
       "apk_sha256": "9ace4f361c24de373575a0982a6c54630b54e36000a8b8b9697dee1d0ba546f5",
       "license": "AGPL-3.0",
-      "stars": 51478,
+      "stars": 51482,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -218,7 +218,7 @@
       "apk_size_mb": 31.3,
       "apk_sha256": "45571c536883fb65bb9a95446b0cfc03ed481679c4231a5ae24bd2f301c28a1e",
       "license": "GPL-3.0",
-      "stars": 46737,
+      "stars": 46747,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -245,7 +245,7 @@
       "apk_size_mb": 4.3,
       "apk_sha256": "1f66ec8f832dafcb32f97c501aad964398a335862691752fa29a15fa91d724e2",
       "license": "GPL-3.0",
-      "stars": 46713,
+      "stars": 46716,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -272,7 +272,7 @@
       "apk_size_mb": 16.2,
       "apk_sha256": "0ab2b9b5103bd3173cb4540f9a2fe660d93a44ac17254e7d13b26d1d8f012192",
       "license": "GPL-3.0",
-      "stars": 41553,
+      "stars": 41557,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -291,7 +291,7 @@
       "name": "Shizuku",
       "developer": "RikkaApps",
       "tagline": "Using system APIs directly with adb/root privileges from normal apps through a…",
-      "category": "Dev",
+      "category": "System",
       "icon_url": "https://avatars.githubusercontent.com/u/31959043?v=4",
       "github_url": "https://github.com/RikkaApps/Shizuku",
       "version": "v13.6.0",
@@ -299,7 +299,7 @@
       "apk_size_mb": 2.5,
       "apk_sha256": null,
       "license": "Apache-2.0",
-      "stars": 37515,
+      "stars": 37525,
       "trust_score": 84,
       "trust_tier": "verified",
       "checks": {
@@ -326,7 +326,7 @@
       "apk_size_mb": 33.9,
       "apk_sha256": "d488c752e1b44b04dcc0e557603ffbd45515840709aff853786da20e3b0342ff",
       "license": "MIT",
-      "stars": 37457,
+      "stars": 37459,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -380,7 +380,7 @@
       "apk_size_mb": 28.7,
       "apk_sha256": "89cecbe06eacd2ff7d91e37152d6beeb52809f2ca38060b6515ed8b00d152412",
       "license": "AGPL-3.0",
-      "stars": 31968,
+      "stars": 31969,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -399,7 +399,7 @@
       "name": "Seal",
       "developer": "JunkFood02",
       "tagline": "Video/Audio Downloader for Android, based on yt-dlp",
-      "category": "Music",
+      "category": "Media",
       "icon_url": "https://raw.githubusercontent.com/JunkFood02/Seal/main/fastlane/metadata/android/en-US/images/icon.png",
       "github_url": "https://github.com/JunkFood02/Seal",
       "version": "v1.13.1",
@@ -407,7 +407,7 @@
       "apk_size_mb": 138.3,
       "apk_sha256": null,
       "license": "GPL-3.0",
-      "stars": 31883,
+      "stars": 31887,
       "trust_score": 90,
       "trust_tier": "verified",
       "checks": {
@@ -434,7 +434,7 @@
       "apk_size_mb": 13.0,
       "apk_sha256": "813e2e532b45cb6184a87908b9036e0984661f834a396cf7619d443f9b74db54",
       "license": "GPL-3.0",
-      "stars": 31358,
+      "stars": 31359,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -461,7 +461,7 @@
       "apk_size_mb": 221.5,
       "apk_sha256": "1eb0e73c5496d4c5a542b316040a7cc2b7ad42070a2b2f230c922d04b8012590",
       "license": "AGPL-3.0",
-      "stars": 31243,
+      "stars": 31246,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -488,7 +488,7 @@
       "apk_size_mb": 26.9,
       "apk_sha256": "71e1b633b732685344bd2414f7973a120f04695c6f835c6dadab40aaa72c060b",
       "license": "Custom",
-      "stars": 30817,
+      "stars": 30820,
       "trust_score": 55,
       "trust_tier": "trusted",
       "checks": {
@@ -515,7 +515,7 @@
       "apk_size_mb": 44.7,
       "apk_sha256": "cba4c461553ea74eb25a7b2e1842419c7f4f40adc619b10d518c114204b7e846",
       "license": "GPL-3.0",
-      "stars": 30527,
+      "stars": 30526,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -542,7 +542,7 @@
       "apk_size_mb": 34.4,
       "apk_sha256": "52017248d29c6e0ee8904643431c47dc06ebe69f988e384daee3f9ef90df8292",
       "license": "GPL-3.0",
-      "stars": 30312,
+      "stars": 30324,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -560,7 +560,7 @@
       "id": "pppscn/SmsForwarder",
       "name": "SmsForwarder",
       "developer": "pppscn",
-      "tagline": "Open-source Social app for Android.",
+      "tagline": "SMS forwarder - monitor Android mobile phone text messages, incoming calls…",
       "category": "Social",
       "icon_url": "https://raw.githubusercontent.com/pppscn/SmsForwarder/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
       "github_url": "https://github.com/pppscn/SmsForwarder",
@@ -569,7 +569,7 @@
       "apk_size_mb": 18.5,
       "apk_sha256": "5dd85b9a6d2e954f8aa86713a0abb92f1a8b5e70ee5322706aab7cef1bcbb752",
       "license": "BSD-2-Clause",
-      "stars": 29746,
+      "stars": 29748,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -596,7 +596,7 @@
       "apk_size_mb": 339.5,
       "apk_sha256": "80fb065854a76dfeb6c26e48eab2d1133675296912cc8ff7924f722376020305",
       "license": "Custom",
-      "stars": 28632,
+      "stars": 28642,
       "trust_score": 55,
       "trust_tier": "trusted",
       "checks": {
@@ -623,7 +623,7 @@
       "apk_size_mb": 26.5,
       "apk_sha256": "0026bd25ce5b1c6bdc5bd2c9589a08a811ddc4fa7c994cf937729d5b7010619d",
       "license": "Apache-2.0",
-      "stars": 26436,
+      "stars": 26442,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -650,7 +650,7 @@
       "apk_size_mb": 42.7,
       "apk_sha256": "98d859045d149f0d589942a32dcd465c6b1b9cc71347f050ef5c6e6decef3ac0",
       "license": "Apache-2.0",
-      "stars": 26215,
+      "stars": 26240,
       "trust_score": 85,
       "trust_tier": "verified",
       "checks": {
@@ -677,7 +677,7 @@
       "apk_size_mb": 18.3,
       "apk_sha256": "b628704d300bf6bb3b0439c6e178c28567e035292f70367279465c4c8f980ccf",
       "license": "MIT",
-      "stars": 24852,
+      "stars": 24855,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -704,7 +704,7 @@
       "apk_size_mb": 32.8,
       "apk_sha256": "a4259bc2b4c105e925e3d7104efea77f07e68a714fd601baecfc511644be7e26",
       "license": "GPL-3.0",
-      "stars": 22951,
+      "stars": 22952,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -731,7 +731,7 @@
       "apk_size_mb": 64.5,
       "apk_sha256": "39e03a0b128d55d0ea7f111e99ba6ff77c2863b446425d864ec3e60413e5d14f",
       "license": "AGPL-3.0",
-      "stars": 22751,
+      "stars": 22760,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -746,33 +746,6 @@
       "updated_at": "2026-11-18T14:44:06Z"
     },
     {
-      "id": "bggRGjQaUbCoE/PiliPlus",
-      "name": "PiliPlus",
-      "developer": "bggRGjQaUbCoE",
-      "tagline": "PiliPlus",
-      "category": "Tools",
-      "icon_url": "https://avatars.githubusercontent.com/u/114972867?v=4",
-      "github_url": "https://github.com/bggRGjQaUbCoE/PiliPlus",
-      "version": "2.2.1",
-      "apk_url": "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.1/PiliPlus_android_2.2.1-217fb54f5%2B5655_arm64-v8a.apk",
-      "apk_size_mb": 24.2,
-      "apk_sha256": "50565b721390f28c1b4977de2ea5b7e8319098a0873f4c7392e037dc51e39e37",
-      "license": "GPL-3.0",
-      "stars": 22436,
-      "trust_score": 75,
-      "trust_tier": "trusted",
-      "checks": {
-        "oss_license": true,
-        "active": true,
-        "apk_release": true,
-        "fdroid_listed": false,
-        "checksum": true
-      },
-      "package_name": null,
-      "created_at": "2024-08-22T02:24:56Z",
-      "updated_at": "2026-11-14T08:11:53Z"
-    },
-    {
       "id": "tiann/KernelSU",
       "name": "KernelSU",
       "developer": "tiann",
@@ -785,7 +758,7 @@
       "apk_size_mb": 14.2,
       "apk_sha256": "6ec8cf9be90b88328e9298702b43be42c1d12f8843c34dddf8de6bee38115790",
       "license": "GPL-3.0",
-      "stars": 22431,
+      "stars": 22439,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -798,6 +771,33 @@
       "package_name": "me.weishu.kernelsu",
       "created_at": "2022-12-09T14:03:54Z",
       "updated_at": "2026-12-12T11:05:56Z"
+    },
+    {
+      "id": "bggRGjQaUbCoE/PiliPlus",
+      "name": "PiliPlus",
+      "developer": "bggRGjQaUbCoE",
+      "tagline": "PiliPlus",
+      "category": "Tools",
+      "icon_url": "https://avatars.githubusercontent.com/u/114972867?v=4",
+      "github_url": "https://github.com/bggRGjQaUbCoE/PiliPlus",
+      "version": "2.2.1",
+      "apk_url": "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.1/PiliPlus_android_2.2.1-217fb54f5%2B5655_arm64-v8a.apk",
+      "apk_size_mb": 24.2,
+      "apk_sha256": "50565b721390f28c1b4977de2ea5b7e8319098a0873f4c7392e037dc51e39e37",
+      "license": "GPL-3.0",
+      "stars": 22438,
+      "trust_score": 75,
+      "trust_tier": "trusted",
+      "checks": {
+        "oss_license": true,
+        "active": true,
+        "apk_release": true,
+        "fdroid_listed": false,
+        "checksum": true
+      },
+      "package_name": null,
+      "created_at": "2024-08-22T02:24:56Z",
+      "updated_at": "2026-11-14T08:11:53Z"
     },
     {
       "id": "CarGuo/GSYVideoPlayer",
@@ -858,7 +858,7 @@
       "name": "Phonebox",
       "developer": "ersinkoc",
       "tagline": "Turn an old Android phone into a desk panel and touch control deck for…",
-      "category": "Dev",
+      "category": "System",
       "icon_url": "https://avatars.githubusercontent.com/u/408479?v=4",
       "github_url": "https://github.com/ersinkoc/phonebox",
       "version": "v0.12.0",
@@ -866,7 +866,7 @@
       "apk_size_mb": 4.1,
       "apk_sha256": "d970f0cca82bea2778c5855a662d80a3be467d714ce43455634b71a656c97030",
       "license": "MIT",
-      "stars": 19121,
+      "stars": 19150,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -893,7 +893,7 @@
       "apk_size_mb": 35.5,
       "apk_sha256": "27369108944b10dbbcd2ed744eb497fe0f6a691b36a92b3a4f38b01d12616e7c",
       "license": "GPL-3.0",
-      "stars": 18546,
+      "stars": 18655,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -947,7 +947,7 @@
       "apk_size_mb": 17.6,
       "apk_sha256": "8d51dd7ee5bcb2328b2c8aa14620c3cf94fd40a8573cd26aa6476d841e2b2977",
       "license": "GPL-3.0",
-      "stars": 16512,
+      "stars": 16516,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1001,7 +1001,7 @@
       "apk_size_mb": 239.1,
       "apk_sha256": "82490f5a05315b65a10290973c7ab713a95740ec50a616a17fb8ef48eb647a5c",
       "license": "Apache-2.0",
-      "stars": 16204,
+      "stars": 16206,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1082,7 +1082,7 @@
       "apk_size_mb": 13.9,
       "apk_sha256": "eaa165edba5b537a020b4da98b155449e2b14c5602db889127c019daa00b6b05",
       "license": "Custom",
-      "stars": 15214,
+      "stars": 15217,
       "trust_score": 40,
       "trust_tier": "fresh",
       "checks": {
@@ -1109,7 +1109,7 @@
       "apk_size_mb": 57.0,
       "apk_sha256": "8702f06decb8689f981bc16bc0a9a94868885377753265f8c1530ee561b79c3f",
       "license": "GPL-3.0",
-      "stars": 15055,
+      "stars": 15062,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1163,7 +1163,7 @@
       "apk_size_mb": 4.1,
       "apk_sha256": null,
       "license": "Custom",
-      "stars": 14240,
+      "stars": 14241,
       "trust_score": 70,
       "trust_tier": "trusted",
       "checks": {
@@ -1217,7 +1217,7 @@
       "apk_size_mb": 8.8,
       "apk_sha256": "437dbb55540ac573f864938fc3595f69fc13df5d568b237aded9935559fe1353",
       "license": "GPL-3.0",
-      "stars": 13223,
+      "stars": 13224,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1244,7 +1244,7 @@
       "apk_size_mb": 15.1,
       "apk_sha256": "3487aa8388eb344e3c95df59cf10729357c4bf6d8a4be8b98b7219df1a3994fb",
       "license": "LGPL-3.0",
-      "stars": 12503,
+      "stars": 12502,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1298,7 +1298,7 @@
       "apk_size_mb": 208.1,
       "apk_sha256": "285982eae88fd180050e00dcb2bf3257d867238508fc991e88aa61c64c20da23",
       "license": "GPL-3.0",
-      "stars": 11720,
+      "stars": 11721,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1325,7 +1325,7 @@
       "apk_size_mb": 55.1,
       "apk_sha256": "d5d7b35702892f0f2b93381ac818a57e6149e9d3920bd8a0ed493d156de21bce",
       "license": "Custom",
-      "stars": 10560,
+      "stars": 10572,
       "trust_score": 40,
       "trust_tier": "fresh",
       "checks": {
@@ -1352,7 +1352,7 @@
       "apk_size_mb": 385.5,
       "apk_sha256": "a04d283464b72d5734af22bff77a025c2b56b5679a95cbe5d57b8c31b41c0cb0",
       "license": "Custom",
-      "stars": 10355,
+      "stars": 10359,
       "trust_score": 55,
       "trust_tier": "trusted",
       "checks": {
@@ -1406,7 +1406,7 @@
       "apk_size_mb": 27.0,
       "apk_sha256": "2540d6d9352acd8b04d6210140630a380abb1bc46ad4745c89ad97603dee3c40",
       "license": "Custom",
-      "stars": 10029,
+      "stars": 10031,
       "trust_score": 80,
       "trust_tier": "verified",
       "checks": {
@@ -1433,7 +1433,7 @@
       "apk_size_mb": 94.7,
       "apk_sha256": "0f6bd577ba05904add6407cb7aa713e3f46507fb6d54c637160936200d489285",
       "license": "LGPL-3.0",
-      "stars": 8806,
+      "stars": 8811,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -1622,7 +1622,7 @@
       "apk_size_mb": 26.7,
       "apk_sha256": "7aaa8d9de16daeeb76813d31a6254c688a8a57e8c5ba92db80f7eccbc5e042f9",
       "license": "GPL-3.0",
-      "stars": 4254,
+      "stars": 4260,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1676,7 +1676,7 @@
       "apk_size_mb": 78.3,
       "apk_sha256": "f531f8727f08aaba2f6f8a02d80cb468afbd528ad6b6b8a0982fd9cfbad57929",
       "license": "MIT",
-      "stars": 3356,
+      "stars": 3357,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -1772,33 +1772,6 @@
       "updated_at": "2026-08-20T10:00:43Z"
     },
     {
-      "id": "panpf/sketch",
-      "name": "Sketch",
-      "developer": "panpf",
-      "tagline": "Image loading library designed for Compose Multiplatform and Android View.…",
-      "category": "Art",
-      "icon_url": "https://avatars.githubusercontent.com/u/3250512?v=4",
-      "github_url": "https://github.com/panpf/sketch",
-      "version": "4.7.0",
-      "apk_url": "https://github.com/panpf/sketch/releases/download/4.7.0/sketch-sample-android-4.7.0.apk",
-      "apk_size_mb": 135.9,
-      "apk_sha256": "bfa0978e18e0edc43efc80ea8c3542ec3480c2d67c7857a400870cb7a44b6ca1",
-      "license": "Apache-2.0",
-      "stars": 2414,
-      "trust_score": 75,
-      "trust_tier": "trusted",
-      "checks": {
-        "oss_license": true,
-        "active": true,
-        "apk_release": true,
-        "fdroid_listed": false,
-        "checksum": true
-      },
-      "package_name": null,
-      "created_at": "2013-11-29T10:46:53Z",
-      "updated_at": "2026-09-27T16:30:05Z"
-    },
-    {
       "id": "HemantKArya/BloomeeTunes",
       "name": "BloomeeTunes",
       "developer": "HemantKArya",
@@ -1811,7 +1784,7 @@
       "apk_size_mb": 59.3,
       "apk_sha256": "f9d79cdb978059a36d8a83b5e53d10bff2f319fca01bb50abf11570787c5a60c",
       "license": "GPL-2.0",
-      "stars": 2368,
+      "stars": 2369,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1851,33 +1824,6 @@
       "package_name": "com.cappielloantonio.notquitemy.tempo",
       "created_at": "2021-07-25T08:20:35Z",
       "updated_at": "2024-12-31T12:00:29Z"
-    },
-    {
-      "id": "mkckr0/audio-share",
-      "name": "Audio Share",
-      "developer": "mkckr0",
-      "tagline": "Audio Share can share Windows/Linux computer's audio to Android phone over…",
-      "category": "Music",
-      "icon_url": "https://raw.githubusercontent.com/mkckr0/audio-share/main/metadata/en-US/images/icon.png",
-      "github_url": "https://github.com/mkckr0/audio-share",
-      "version": "v0.3.4",
-      "apk_url": "https://github.com/mkckr0/audio-share/releases/download/v0.3.4/audio-share-app-0.3.4-release.apk",
-      "apk_size_mb": 2.4,
-      "apk_sha256": null,
-      "license": "Apache-2.0",
-      "stars": 2242,
-      "trust_score": 94,
-      "trust_tier": "verified",
-      "checks": {
-        "oss_license": true,
-        "active": false,
-        "apk_release": true,
-        "fdroid_listed": true,
-        "checksum": true
-      },
-      "package_name": "io.github.mkckr0.audio_share_app",
-      "created_at": "2022-10-24T00:35:21Z",
-      "updated_at": "2025-03-06T15:09:32Z"
     },
     {
       "id": "rawnaldclark/Stash",
@@ -1934,33 +1880,6 @@
       "updated_at": "2026-12-18T05:30:36Z"
     },
     {
-      "id": "media-kit/media-kit",
-      "name": "Media Kit",
-      "developer": "media-kit",
-      "tagline": "Cross-platform video player & audio player for Flutter & Dart.",
-      "category": "Music",
-      "icon_url": "https://avatars.githubusercontent.com/u/129732734?v=4",
-      "github_url": "https://github.com/media-kit/media-kit",
-      "version": "media_kit-v1.1.10",
-      "apk_url": "https://github.com/media-kit/media-kit/releases/download/media_kit-v1.1.10/media_kit_test_android-arm64-v8a.apk",
-      "apk_size_mb": 12.7,
-      "apk_sha256": null,
-      "license": "MIT",
-      "stars": 1865,
-      "trust_score": 65,
-      "trust_tier": "trusted",
-      "checks": {
-        "oss_license": true,
-        "active": true,
-        "apk_release": true,
-        "fdroid_listed": false,
-        "checksum": false
-      },
-      "package_name": null,
-      "created_at": "2022-02-23T14:30:01Z",
-      "updated_at": "2023-10-19T17:18:13Z"
-    },
-    {
       "id": "zyrouge/symphony",
       "name": "Symphony",
       "developer": "zyrouge",
@@ -1973,7 +1892,7 @@
       "apk_size_mb": 4.8,
       "apk_sha256": null,
       "license": "AGPL-3.0",
-      "stars": 1729,
+      "stars": 1730,
       "trust_score": 90,
       "trust_tier": "verified",
       "checks": {
@@ -2150,6 +2069,33 @@
       "updated_at": "2023-10-17T07:15:47Z"
     },
     {
+      "id": "drawpile/Drawpile",
+      "name": "Drawpile",
+      "developer": "drawpile",
+      "tagline": "A collaborative drawing program",
+      "category": "Art",
+      "icon_url": "https://raw.githubusercontent.com/drawpile/Drawpile/main/metadata/en-US/images/icon.png",
+      "github_url": "https://github.com/drawpile/Drawpile",
+      "version": "2.3.1",
+      "apk_url": "https://github.com/drawpile/Drawpile/releases/download/2.3.1/Drawpile-2.3.1-30-36-arm64-v8a.apk",
+      "apk_size_mb": 23.5,
+      "apk_sha256": "0679ac9e2bf32ee7f7f4dd6aa4a9534d936d8ee9299a609084905b4d56585f2f",
+      "license": "GPL-3.0",
+      "stars": 1378,
+      "trust_score": 100,
+      "trust_tier": "verified",
+      "checks": {
+        "oss_license": true,
+        "active": true,
+        "apk_release": true,
+        "fdroid_listed": true,
+        "checksum": true
+      },
+      "package_name": "net.drawpile",
+      "created_at": "2010-11-02T18:05:11Z",
+      "updated_at": "2026-10-21T22:05:17Z"
+    },
+    {
       "id": "SkyD666/PodAura",
       "name": "PodAura",
       "developer": "SkyD666",
@@ -2175,33 +2121,6 @@
       "package_name": "com.skyd.anivu",
       "created_at": "2024-02-07T16:20:43Z",
       "updated_at": "2026-11-15T16:36:10Z"
-    },
-    {
-      "id": "yuxino/Mimi",
-      "name": "Mimi",
-      "developer": "yuxino",
-      "tagline": "Convert computer or microphone sounds into real-time translated subtitles.…",
-      "category": "Music",
-      "icon_url": "https://avatars.githubusercontent.com/u/12481935?v=4",
-      "github_url": "https://github.com/yuxino/Mimi",
-      "version": "v1.8.5",
-      "apk_url": "https://github.com/yuxino/Mimi/releases/download/v1.8.5/mimi_1.8.5_android.apk",
-      "apk_size_mb": 29.4,
-      "apk_sha256": "ead047bc63a6418279f5e0b7974897590b250bbe9263830d96bd9dadd5b63723",
-      "license": "MIT",
-      "stars": 1237,
-      "trust_score": 75,
-      "trust_tier": "trusted",
-      "checks": {
-        "oss_license": true,
-        "active": true,
-        "apk_release": true,
-        "fdroid_listed": false,
-        "checksum": true
-      },
-      "package_name": null,
-      "created_at": "2026-07-22T13:06:57Z",
-      "updated_at": "2026-12-21T09:23:31Z"
     },
     {
       "id": "knighthat/Kreate",
@@ -2231,33 +2150,6 @@
       "updated_at": "2026-12-15T21:37:04Z"
     },
     {
-      "id": "caydey/ffshare",
-      "name": "Ffshare",
-      "developer": "caydey",
-      "tagline": "An android app to compress image, video and audio files through ffmpeg before…",
-      "category": "Music",
-      "icon_url": "https://raw.githubusercontent.com/caydey/ffshare/master/fastlane/metadata/android/en-US/images/icon.png",
-      "github_url": "https://github.com/caydey/ffshare",
-      "version": "u2.0.0",
-      "apk_url": "https://github.com/caydey/ffshare/releases/download/u2.0.0/FFShare_2.0.0.apk",
-      "apk_size_mb": 73.2,
-      "apk_sha256": "98036668fa334774dd592ca3c8d34834473c6beca201ce770d3803736ad707b3",
-      "license": "GPL-3.0",
-      "stars": 1165,
-      "trust_score": 100,
-      "trust_tier": "verified",
-      "checks": {
-        "oss_license": true,
-        "active": true,
-        "apk_release": true,
-        "fdroid_listed": true,
-        "checksum": true
-      },
-      "package_name": "com.caydey.ffshare",
-      "created_at": "2022-08-11T16:31:51Z",
-      "updated_at": "2026-08-14T12:32:41Z"
-    },
-    {
       "id": "Yigder/Prism",
       "name": "Prism",
       "developer": "Yigder",
@@ -2270,7 +2162,7 @@
       "apk_size_mb": 31.8,
       "apk_sha256": "1a8490a26a910d1ba319ee1b7372dd38d1829dbd9f09a9bae415bf3a300447a2",
       "license": "GPL-3.0",
-      "stars": 1054,
+      "stars": 1055,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -2312,33 +2204,6 @@
       "updated_at": "2026-11-21T17:09:06Z"
     },
     {
-      "id": "8VIM/8VIM",
-      "name": "8VIM",
-      "developer": "8VIM",
-      "tagline": "A Text Editor inside a keyboard, drawing it's inspiration from 8pen and Vim.",
-      "category": "Art",
-      "icon_url": "https://raw.githubusercontent.com/8VIM/8VIM/master/metadata/en-US/images/icon.png",
-      "github_url": "https://github.com/8VIM/8VIM",
-      "version": "v0.17.5",
-      "apk_url": "https://github.com/8VIM/8VIM/releases/download/v0.17.5/8vim-release.apk",
-      "apk_size_mb": 6.4,
-      "apk_sha256": null,
-      "license": "Apache-2.0",
-      "stars": 589,
-      "trust_score": 84,
-      "trust_tier": "verified",
-      "checks": {
-        "oss_license": true,
-        "active": false,
-        "apk_release": true,
-        "fdroid_listed": true,
-        "checksum": false
-      },
-      "package_name": "inc.flide.vi8",
-      "created_at": "2016-11-05T09:52:26Z",
-      "updated_at": "2024-06-28T03:59:56Z"
-    },
-    {
       "id": "shardulvs/xnotes-android",
       "name": "Xnotes Android",
       "developer": "shardulvs",
@@ -2373,12 +2238,12 @@
       "category": "Art",
       "icon_url": "https://raw.githubusercontent.com/LanRhyme/ReveriePaint/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
       "github_url": "https://github.com/LanRhyme/ReveriePaint",
-      "version": "v1.15.1",
-      "apk_url": "https://github.com/LanRhyme/ReveriePaint/releases/download/v1.15.1/ReveriePaint-v1.15.1-arm64-v8a.apk",
-      "apk_size_mb": 124.4,
-      "apk_sha256": "4d7af20cc148b235ae4be676fcaea5eae551b189c918700cccba51c67ac67a8f",
+      "version": "v1.16.0",
+      "apk_url": "https://github.com/LanRhyme/ReveriePaint/releases/download/v1.16.0/ReveriePaint-v1.16.0-arm64-v8a.apk",
+      "apk_size_mb": 125.6,
+      "apk_sha256": "d32d4bcc2c5125ffdcfe83d9052a63cf7e16ed267fbf5d455a5ff2b337536123",
       "license": "GPL-3.0",
-      "stars": 531,
+      "stars": 534,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -2390,7 +2255,34 @@
       },
       "package_name": null,
       "created_at": "2026-08-13T07:13:59Z",
-      "updated_at": "2026-12-20T15:59:46Z"
+      "updated_at": "2026-12-22T13:50:13Z"
+    },
+    {
+      "id": "Catrobat/Paintroid",
+      "name": "Paintroid",
+      "developer": "Catrobat",
+      "tagline": "The standard image manipulation app for Catroid.",
+      "category": "Art",
+      "icon_url": "https://f-droid.org/repo/icons/org.catrobat.paintroid.54.png",
+      "github_url": "https://github.com/Catrobat/Paintroid",
+      "version": "v2.14.1",
+      "apk_url": "https://github.com/Catrobat/Paintroid/releases/download/v2.14.1/paintroid-v2-14-1.apk",
+      "apk_size_mb": 3.4,
+      "apk_sha256": "f72df7d6aa1c862dbbe4f58fd50c0ab2d586e071aed2c1da9a30b799b34b56cb",
+      "license": "Custom",
+      "stars": 518,
+      "trust_score": 80,
+      "trust_tier": "verified",
+      "checks": {
+        "oss_license": false,
+        "active": true,
+        "apk_release": true,
+        "fdroid_listed": true,
+        "checksum": true
+      },
+      "package_name": "org.catrobat.paintroid",
+      "created_at": "2012-07-26T13:09:47Z",
+      "updated_at": "2026-07-30T06:09:38Z"
     },
     {
       "id": "darriousliu/PiPixiv",
@@ -2420,47 +2312,20 @@
       "updated_at": "2026-12-20T07:38:24Z"
     },
     {
-      "id": "GetStream/stream-draw-android",
-      "name": "Stream Draw Android",
-      "developer": "GetStream",
-      "tagline": "Stream Draw is a real-time multiplayer drawing & chat game app built entirely…",
+      "id": "bearcraft-studios/lightcraft-android",
+      "name": "Lightcraft Android",
+      "developer": "bearcraft-studios",
+      "tagline": "LightCraft for Android: An Android native open-source, non-destructive photo…",
       "category": "Art",
-      "icon_url": "https://avatars.githubusercontent.com/u/8597527?v=4",
-      "github_url": "https://github.com/GetStream/stream-draw-android",
-      "version": "1.0.0",
-      "apk_url": "https://github.com/GetStream/stream-draw-android/releases/download/1.0.0/app-debug.apk",
-      "apk_size_mb": 16.3,
-      "apk_sha256": null,
+      "icon_url": "https://raw.githubusercontent.com/bearcraft-studios/lightcraft-android/main/fastlane/metadata/android/en-US/images/icon.png",
+      "github_url": "https://github.com/bearcraft-studios/lightcraft-android",
+      "version": "v0.0.6-beta",
+      "apk_url": "https://github.com/bearcraft-studios/lightcraft-android/releases/download/v0.0.6-beta/lightcraft-android-0.0.6-beta.apk",
+      "apk_size_mb": 36.8,
+      "apk_sha256": "536dfa4a0755605584d87736b59ecc2a144f5f5a08346a49543b911e101bb746",
       "license": "Apache-2.0",
-      "stars": 342,
-      "trust_score": 65,
-      "trust_tier": "trusted",
-      "checks": {
-        "oss_license": true,
-        "active": true,
-        "apk_release": true,
-        "fdroid_listed": false,
-        "checksum": false
-      },
-      "package_name": null,
-      "created_at": "2022-03-24T03:32:26Z",
-      "updated_at": "2022-03-24T03:47:46Z"
-    },
-    {
-      "id": "NYRDS/remixed-dungeon",
-      "name": "Remixed Dungeon",
-      "developer": "NYRDS",
-      "tagline": "Traditional roguelike game with pixel-art graphics and simple interface…",
-      "category": "Art",
-      "icon_url": "https://avatars.githubusercontent.com/u/10262969?v=4",
-      "github_url": "https://github.com/NYRDS/remixed-dungeon",
-      "version": "32.4.beta.29",
-      "apk_url": "https://github.com/NYRDS/remixed-dungeon/releases/download/32.4.beta.29/RemixedDungeon-android-googlePlay-release.apk",
-      "apk_size_mb": 63.0,
-      "apk_sha256": "bcfdbc22032b0431cf60b8250cbdac6ebfafd3e16e1aa4e844cdd7f89f0c1724",
-      "license": "GPL-3.0",
-      "stars": 304,
-      "trust_score": 75,
+      "stars": 341,
+      "trust_score": 60,
       "trust_tier": "trusted",
       "checks": {
         "oss_license": true,
@@ -2470,8 +2335,35 @@
         "checksum": true
       },
       "package_name": null,
-      "created_at": "2014-12-21T21:43:24Z",
-      "updated_at": "2026-12-13T15:38:14Z"
+      "created_at": "2026-10-09T15:24:15Z",
+      "updated_at": "2026-11-04T16:24:14Z"
+    },
+    {
+      "id": "FossifyOrg/Paint",
+      "name": "Paint",
+      "developer": "FossifyOrg",
+      "tagline": "A canvas you can draw on with different colors.",
+      "category": "Art",
+      "icon_url": "https://raw.githubusercontent.com/FossifyOrg/Paint/main/fastlane/metadata/android/en-US/images/icon.png",
+      "github_url": "https://github.com/FossifyOrg/Paint",
+      "version": "1.4.0",
+      "apk_url": "https://github.com/FossifyOrg/Paint/releases/download/1.4.0/paint-7-foss-release.apk",
+      "apk_size_mb": 7.3,
+      "apk_sha256": "b949ad0a1eafce616e9e6c6f5fa5b265e4b8ad426303a245be921a6e0c0def5e",
+      "license": "GPL-3.0",
+      "stars": 333,
+      "trust_score": 100,
+      "trust_tier": "verified",
+      "checks": {
+        "oss_license": true,
+        "active": true,
+        "apk_release": true,
+        "fdroid_listed": true,
+        "checksum": true
+      },
+      "package_name": "org.fossify.paint",
+      "created_at": "2022-10-09T23:31:15Z",
+      "updated_at": "2026-01-30T20:53:48Z"
     },
     {
       "id": "zhihu/mirror",
