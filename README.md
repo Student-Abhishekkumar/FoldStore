@@ -107,6 +107,37 @@ Every time a user opens FoldStore:
 3. Shows **"GET" / "UPDATE" / "OPEN"** buttons per app
 4. Tapping UPDATE downloads the APK, verifies SHA-256, and launches the system installer
 
+### In-app self-update (FoldStore itself)
+
+On launch/resume (throttled to once every 30 min, or immediately on manual refresh) FoldStore
+queries GitHub Releases (`/releases/latest`). If the release tag is newer than the installed
+`versionName`, a banner appears at the top: **"FoldStore vX.Y.Z available"**. Tapping
+**UPDATE** downloads `app-release.apk`, verifies its SHA-256 (GitHub asset digest, falling back
+to `FoldStore.sha256`), and opens Android's installer — no browser/GitHub download needed.
+
+**Persistent signing key (required so updates install over the existing app):** CI builds must
+use the same keystore every time. If `FOLDSTORE_KEYSTORE_BASE64` is not set the workflow falls
+back to a one-off generated key, and Android will reject updates with a signature mismatch.
+One-time setup:
+
+```powershell
+keytool -genkeypair -v -keystore foldstore-release.keystore -storepass <password> `
+  -alias foldstore -keypass <password> -keyalg RSA -keysize 2048 -validity 9125 `
+  -dname "CN=FoldStore,O=FoldStore,C=US"
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("foldstore-release.keystore")) |
+  Set-Content foldstore-release.keystore.b64
+```
+
+Add these GitHub **Settings → Secrets and variables → Actions** secrets:
+`FOLDSTORE_KEYSTORE_BASE64` (contents of the `.b64` file), `FOLDSTORE_KEYSTORE_PASSWORD`,
+`FOLDSTORE_KEY_ALIAS` (`foldstore`), `FOLDSTORE_KEY_PASSWORD`. Keep the keystore file private.
+
+CI injects `FOLDSTORE_VERSION_CODE=github.run_number` and
+`FOLDSTORE_VERSION_NAME=<tag without v>` (tag builds) or `1.0.<run_number>` (manual dispatch) so
+every release is strictly newer. The first build after switching to a persistent key needs one
+manual uninstall/reinstall (older APKs were signed with throwaway keys); every later release
+updates in place from inside the app.
+
 To release an update to your own app:
 1. Bump `versionCode`/`versionName` in `android/app/build.gradle.kts`
 2. Tag & push: `git tag v1.1.0 && git push origin v1.1.0`

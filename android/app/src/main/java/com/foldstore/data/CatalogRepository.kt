@@ -64,6 +64,63 @@ class CatalogRepository(private val context: Context) {
             )
         }
 
+    /**
+     * Checks GitHub Releases for a newer FoldStore build. Returns null when offline,
+     * already up to date, or no installable APK asset is available.
+     */
+    suspend fun checkSelfUpdate(currentVersion: String): SelfUpdateInfo? = withContext(Dispatchers.IO) {
+        try {
+            val req = Request.Builder()
+                .url(BuildConfig.RELEASES_API_URL)
+                .header("Accept", "application/vnd.github+json")
+                .build()
+            val releaseJson = client.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) return@use null
+                resp.body?.string()
+            } ?: return@withContext null
+            val release = CatalogLogic.json.decodeFromString(GitHubRelease.serializer(), releaseJson)
+            val tag = release.tagName.trim()
+            if (tag.isEmpty() || !CatalogLogic.isUpdateAvailable(currentVersion, tag)) {
+                return@withContext null
+            }
+            val apkAsset = release.assets.firstOrNull { it.name.equals("app-release.apk", ignoreCase = true) }
+                ?: release.assets.firstOrNull { it.name.endsWith(".apk", ignoreCase = true) }
+                ?: return@withContext null
+            if (apkAsset.browserDownloadUrl.isBlank()) return@withContext null
+
+            // Prefer GitHub's asset digest; fall back to the published .sha256 file.
+            var sha = apkAsset.digest?.trim()?.lowercase()?.removePrefix("sha256:")
+                ?.takeIf { it.length == 64 }
+            if (sha == null) {
+                val shaAsset = release.assets.firstOrNull { it.name.endsWith(".sha256", ignoreCase = true) }
+                if (shaAsset != null && shaAsset.browserDownloadUrl.isNotBlank()) {
+                    sha = fetchSha256(shaAsset.browserDownloadUrl)
+                }
+            }
+            SelfUpdateInfo(
+                version = tag,
+                apkUrl = apkAsset.browserDownloadUrl,
+                sha256 = sha,
+                notes = release.body.orEmpty(),
+            )
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    private fun fetchSha256(url: String): String? {
+        return try {
+            val req = Request.Builder().url(url).build()
+            client.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) return null
+                val text = resp.body?.string().orEmpty()
+                Regex("[0-9a-fA-F]{64}").find(text)?.value?.lowercase()
+            }
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
     fun decorateWithInstallState(apps: List<StoreApp>): List<StoreAppUi> {
         val pm = context.packageManager
         return apps.map { app ->

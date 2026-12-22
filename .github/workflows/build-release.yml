@@ -28,23 +28,45 @@ jobs:
         run: chmod +x gradlew
         working-directory: android
 
-      - name: Create release keystore
+      - name: Resolve app version
+        id: version
         run: |
-          keytool -genkeypair -v \
-            -keystore "${{ github.workspace }}/foldstore-release.keystore" \
-            -storepass foldstore123 \
-            -alias foldstore \
-            -keypass foldstore123 \
-            -keyalg RSA -keysize 2048 -validity 9125 \
-            -dname "CN=FoldStore,O=FoldStore,C=US"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            NAME="${GITHUB_REF_NAME#v}"
+          else
+            NAME="1.0.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "name=${NAME}" >> "$GITHUB_OUTPUT"
+          echo "code=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "Building FoldStore v${NAME} (versionCode ${GITHUB_RUN_NUMBER})"
+
+      - name: Prepare persistent release keystore (needed for in-app self-updates)
+        env:
+          KEYSTORE_B64: ${{ secrets.FOLDSTORE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "${{ github.workspace }}/foldstore-release.keystore"
+            echo "Using persistent release keystore from FOLDSTORE_KEYSTORE_BASE64 secret."
+          else
+            echo "::warning::FOLDSTORE_KEYSTORE_BASE64 secret is not set. Generating a one-off keystore — in-place in-app updates will fail until a persistent keystore is configured (see README)."
+            keytool -genkeypair -v \
+              -keystore "${{ github.workspace }}/foldstore-release.keystore" \
+              -storepass foldstore123 \
+              -alias foldstore \
+              -keypass foldstore123 \
+              -keyalg RSA -keysize 2048 -validity 9125 \
+              -dname "CN=FoldStore,O=FoldStore,C=US"
+          fi
 
       - name: Build release APK
         working-directory: android
         env:
+          FOLDSTORE_VERSION_NAME: ${{ steps.version.outputs.name }}
+          FOLDSTORE_VERSION_CODE: ${{ steps.version.outputs.code }}
           FOLDSTORE_KEYSTORE: ${{ github.workspace }}/foldstore-release.keystore
-          FOLDSTORE_KEYSTORE_PASSWORD: foldstore123
-          FOLDSTORE_KEY_ALIAS: foldstore
-          FOLDSTORE_KEY_PASSWORD: foldstore123
+          FOLDSTORE_KEYSTORE_PASSWORD: ${{ secrets.FOLDSTORE_KEYSTORE_PASSWORD || 'foldstore123' }}
+          FOLDSTORE_KEY_ALIAS: ${{ secrets.FOLDSTORE_KEY_ALIAS || 'foldstore' }}
+          FOLDSTORE_KEY_PASSWORD: ${{ secrets.FOLDSTORE_KEY_PASSWORD || 'foldstore123' }}
         run: ./gradlew assembleRelease --no-daemon --stacktrace
 
       - name: Compute APK SHA-256 checksum

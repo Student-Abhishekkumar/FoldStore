@@ -32,6 +32,18 @@ class ApkInstaller(private val context: Context) {
     suspend fun downloadAndInstall(
         app: StoreApp,
         onProgress: (Float) -> Unit,
+    ): Result<Unit> {
+        val safeName = app.id.replace("/", "_") + "_" +
+            CatalogLogic.normalizeVersion(app.version).ifEmpty { "latest" } + ".apk"
+        return downloadAndInstallApk(app.apkUrl, safeName, app.apkSha256, onProgress)
+    }
+
+    /** Downloads any APK from [sourceUrl], verifies SHA-256, and launches the installer. */
+    suspend fun downloadAndInstallApk(
+        sourceUrl: String,
+        fileName: String,
+        expectedSha256: String?,
+        onProgress: (Float) -> Unit,
     ): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
@@ -45,11 +57,10 @@ class ApkInstaller(private val context: Context) {
                 error("Allow 'Install unknown apps' for FoldStore, then tap Install again.")
             }
 
-            val safeName = app.id.replace("/", "_") + "_" +
-                CatalogLogic.normalizeVersion(app.version).ifEmpty { "latest" } + ".apk"
+            val safeName = fileName.replace("/", "_").replace("\\", "_").ifBlank { "update.apk" }
             val target = File(apkDir, safeName)
 
-            val request = Request.Builder().url(app.apkUrl).build()
+            val request = Request.Builder().url(sourceUrl).build()
             val digest = MessageDigest.getInstance("SHA-256")
             client.newCall(request).execute().use { resp ->
                 if (!resp.isSuccessful) error("Download failed (HTTP ${resp.code})")
@@ -74,7 +85,7 @@ class ApkInstaller(private val context: Context) {
                 }
             }
 
-            val expectedSha = app.apkSha256?.trim()?.lowercase()
+            val expectedSha = expectedSha256?.trim()?.lowercase()
             if (expectedSha.isNullOrEmpty()) {
                 target.delete()
                 error("APK has no SHA-256 checksum — blocked for safety.")

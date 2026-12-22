@@ -1,14 +1,17 @@
 package com.foldstore.ui
 
 import android.app.Application
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.foldstore.BuildConfig
 import com.foldstore.data.ApkInstaller
 import com.foldstore.data.AppInstallState
 import com.foldstore.data.CatalogLogic
 import com.foldstore.data.CatalogRepository
+import com.foldstore.data.SelfUpdateInfo
 import com.foldstore.data.StoreApp
 import com.foldstore.data.StoreAppUi
 import com.foldstore.data.StoreTab
@@ -32,11 +35,14 @@ data class StoreUiState(
     val selectedApp: StoreAppUi? = null,
     val downloadProgress: Map<String, Float> = emptyMap(),
     val statusMessage: String? = null,
+    val selfUpdate: SelfUpdateInfo? = null,
+    val selfUpdateProgress: Float? = null,
 )
 
 class StoreViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = CatalogRepository(application)
     private val installer = ApkInstaller(application)
+    private val prefs = application.getSharedPreferences("foldstore_updates", Context.MODE_PRIVATE)
 
     private val _state = MutableStateFlow(StoreUiState())
     val state: StateFlow<StoreUiState> = _state.asStateFlow()
@@ -46,6 +52,7 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun refresh(forceRefresh: Boolean = true) {
+        maybeCheckSelfUpdate(force = forceRefresh)
         viewModelScope.launch {
             _state.update {
                 it.copy(
@@ -141,8 +148,57 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
         _state.update { it.copy(statusMessage = null) }
     }
 
+    private fun maybeCheckSelfUpdate(force: Boolean) {
+        val now = System.currentTimeMillis()
+        val last = prefs.getLong("last_self_check", 0L)
+        if (!force && now - last < SELF_UPDATE_CHECK_INTERVAL_MS) return
+        prefs.edit().putLong("last_self_check", now).apply()
+        viewModelScope.launch {
+            val info = repository.checkSelfUpdate(BuildConfig.VERSION_NAME)
+            if (info != null) {
+                _state.update { current ->
+                    // Don't replace a banner while a self-update download is in progress.
+                    if (current.selfUpdateProgress != null) current else current.copy(selfUpdate = info)
+                }
+            }
+        }
+    }
+
+    /** Downloads the newer FoldStore release APK and opens Android's installer. */
+    fun updateFoldStore() {
+        val info = _state.value.selfUpdate ?: return
+        if (_state.value.selfUpdateProgress != null) return
+        viewModelScope.launch {
+            _state.update { it.copy(selfUpdateProgress = 0f) }
+            val safeVersion = CatalogLogic.normalizeVersion(info.version).ifEmpty { "update" }
+            val result = installer.downloadAndInstallApk(
+                sourceUrl = info.apkUrl,
+                fileName = "FoldStore-$safeVersion.apk",
+                expectedSha256 = info.sha256,
+                onProgress = { progress ->
+                    _state.update { it.copy(selfUpdateProgress = progress) }
+                },
+            )
+            _state.update { current ->
+                current.copy(
+                    selfUpdateProgress = null,
+                    statusMessage = result.exceptionOrNull()?.message,
+                )
+            }
+        }
+    }
+
+    fun dismissSelfUpdate() {
+        _state.update { it.copy(selfUpdate = null) }
+    }
+
+    companion object {
+        private const val SELF_UPDATE_CHECK_INTERVAL_MS = 30 * 60 * 1000L
+    }
+
     fun installApp(app: StoreApp) {
         if (_state.value.downloadProgress.containsKey(app.id)) return
+        if (_state.value.selfUpdateProgress != null) return
         viewModelScope.launch {
             _state.update { it.copy(downloadProgress = it.downloadProgress + (app.id to 0f)) }
             val result = installer.downloadAndInstall(app) { progress ->

@@ -60,3 +60,25 @@ data class StoreAppUi(
     val installState: AppInstallState = AppInstallState.NOT_INSTALLED,
     val installedVersion: String? = null,
 )
+
+/** A newer FoldStore release found on GitHub Releases (in-app self-update). */
+data class SelfUpdateInfo(
+    val version: String,
+    val apkUrl: String,
+    val sha256: String? = null,
+    val notes: String = "",
+)
+
+@Serializable
+data class GitHubRelease(
+    @SerialName("tag_name") val tagName: String = "",
+    val body: String? = null,
+    val assets: List<GitHubAsset> = emptyList(),
+)
+
+@Serializable
+data class GitHubAsset(
+    val name: String = "",
+    @SerialName("browser_download_url") val browserDownloadUrl: String = "",
+    val digest: String? = null,
+)

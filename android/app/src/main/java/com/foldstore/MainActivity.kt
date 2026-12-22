@@ -31,6 +31,8 @@ class MainActivity : ComponentActivity() {
                     onPrimaryAction = vm::openInstalledOrInstall,
                     onOpenGitHub = vm::openGitHub,
                     onDismissMessage = vm::clearMessage,
+                    onUpdateFoldStore = vm::updateFoldStore,
+                    onDismissSelfUpdate = vm::dismissSelfUpdate,
                 )
             }
         }

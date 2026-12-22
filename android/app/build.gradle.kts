@@ -35,8 +35,9 @@ android {
         applicationId = "com.foldstore"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        // CI injects increasing versionName/versionCode; local builds default to 1.0.0 / 1.
+        versionCode = System.getenv("FOLDSTORE_VERSION_CODE")?.trim()?.toIntOrNull() ?: 1
+        versionName = System.getenv("FOLDSTORE_VERSION_NAME")?.trim()?.takeIf { it.isNotEmpty() } ?: "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -45,6 +46,11 @@ android {
         // and the hosted catalog remains the fallback.
         buildConfigField("String", "CATALOG_URL", (catalogUrlOverride ?: releaseCatalogUrl).asBuildConfigString())
         buildConfigField("String", "CATALOG_FALLBACK_URL", releaseCatalogUrl.asBuildConfigString())
+        buildConfigField(
+            "String",
+            "RELEASES_API_URL",
+            "https://api.github.com/repos/Student-Abhishekkumar/FoldStore/releases/latest".asBuildConfigString()
+        )
     }
 
     signingConfigs {
