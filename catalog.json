@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T15:39:17Z",
+  "generated_at": "2026-12-22T17:18:56Z",
   "per_category": 100,
   "categories": [
     "All",
@@ -29,7 +29,7 @@
       "apk_size_mb": 75.5,
       "apk_sha256": "29480c1083e07729482b9cc1f57e6305a1629b615767d3aa853e9d2ab58e7e12",
       "license": "AGPL-3.0",
-      "stars": 136940,
+      "stars": 136952,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -56,7 +56,7 @@
       "apk_size_mb": 44.7,
       "apk_sha256": "9e392521bab55d38a893b506da66700a5712b874fea63182932ed0b8aa8ccf2d",
       "license": "Apache-2.0",
-      "stars": 105580,
+      "stars": 105594,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -110,7 +110,7 @@
       "apk_size_mb": 278.5,
       "apk_sha256": "361ebd0249c2aecfafa73e65a093e602671bfc642739cb9f9214083ea13e620b",
       "license": "AGPL-3.0",
-      "stars": 70013,
+      "stars": 70161,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -137,7 +137,7 @@
       "apk_size_mb": 68.5,
       "apk_sha256": "561df11add49967981e4393db30344fea6ee76b72fca052db9a8114fb0ba9d7d",
       "license": "GPL-3.0",
-      "stars": 68239,
+      "stars": 68246,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -164,7 +164,7 @@
       "apk_size_mb": 33.5,
       "apk_sha256": null,
       "license": "Custom",
-      "stars": 67638,
+      "stars": 67646,
       "trust_score": 80,
       "trust_tier": "verified",
       "checks": {
@@ -245,7 +245,7 @@
       "apk_size_mb": 4.3,
       "apk_sha256": "1f66ec8f832dafcb32f97c501aad964398a335862691752fa29a15fa91d724e2",
       "license": "GPL-3.0",
-      "stars": 46716,
+      "stars": 46721,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -272,7 +272,7 @@
       "apk_size_mb": 16.2,
       "apk_sha256": "0ab2b9b5103bd3173cb4540f9a2fe660d93a44ac17254e7d13b26d1d8f012192",
       "license": "GPL-3.0",
-      "stars": 41557,
+      "stars": 41556,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -299,7 +299,7 @@
       "apk_size_mb": 2.5,
       "apk_sha256": null,
       "license": "Apache-2.0",
-      "stars": 37525,
+      "stars": 37526,
       "trust_score": 84,
       "trust_tier": "verified",
       "checks": {
@@ -326,7 +326,7 @@
       "apk_size_mb": 33.9,
       "apk_sha256": "d488c752e1b44b04dcc0e557603ffbd45515840709aff853786da20e3b0342ff",
       "license": "MIT",
-      "stars": 37459,
+      "stars": 37461,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -380,7 +380,7 @@
       "apk_size_mb": 28.7,
       "apk_sha256": "89cecbe06eacd2ff7d91e37152d6beeb52809f2ca38060b6515ed8b00d152412",
       "license": "AGPL-3.0",
-      "stars": 31969,
+      "stars": 31970,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -407,7 +407,7 @@
       "apk_size_mb": 138.3,
       "apk_sha256": null,
       "license": "GPL-3.0",
-      "stars": 31887,
+      "stars": 31890,
       "trust_score": 90,
       "trust_tier": "verified",
       "checks": {
@@ -434,7 +434,7 @@
       "apk_size_mb": 13.0,
       "apk_sha256": "813e2e532b45cb6184a87908b9036e0984661f834a396cf7619d443f9b74db54",
       "license": "GPL-3.0",
-      "stars": 31359,
+      "stars": 31360,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -461,7 +461,7 @@
       "apk_size_mb": 221.5,
       "apk_sha256": "1eb0e73c5496d4c5a542b316040a7cc2b7ad42070a2b2f230c922d04b8012590",
       "license": "AGPL-3.0",
-      "stars": 31246,
+      "stars": 31251,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -479,7 +479,7 @@
       "id": "xiaojieonly/Ehviewer_CN_SXJ",
       "name": "Ehviewer CN SXJ",
       "developer": "xiaojieonly",
-      "tagline": "ehviewer, use love to generate electricity and move forward happily",
+      "tagline": "ehviewer, generate electricity with love and move forward happily",
       "category": "Tools",
       "icon_url": "https://raw.githubusercontent.com/xiaojieonly/Ehviewer_CN_SXJ/BiLi_PC_Gamer/fastlane/metadata/android/en-US/images/icon.png",
       "github_url": "https://github.com/xiaojieonly/Ehviewer_CN_SXJ",
@@ -488,7 +488,7 @@
       "apk_size_mb": 26.9,
       "apk_sha256": "71e1b633b732685344bd2414f7973a120f04695c6f835c6dadab40aaa72c060b",
       "license": "Custom",
-      "stars": 30820,
+      "stars": 30824,
       "trust_score": 55,
       "trust_tier": "trusted",
       "checks": {
@@ -542,7 +542,7 @@
       "apk_size_mb": 34.4,
       "apk_sha256": "52017248d29c6e0ee8904643431c47dc06ebe69f988e384daee3f9ef90df8292",
       "license": "GPL-3.0",
-      "stars": 30324,
+      "stars": 30327,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -569,7 +569,7 @@
       "apk_size_mb": 18.5,
       "apk_sha256": "5dd85b9a6d2e954f8aa86713a0abb92f1a8b5e70ee5322706aab7cef1bcbb752",
       "license": "BSD-2-Clause",
-      "stars": 29748,
+      "stars": 29750,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -596,7 +596,7 @@
       "apk_size_mb": 339.5,
       "apk_sha256": "80fb065854a76dfeb6c26e48eab2d1133675296912cc8ff7924f722376020305",
       "license": "Custom",
-      "stars": 28642,
+      "stars": 28647,
       "trust_score": 55,
       "trust_tier": "trusted",
       "checks": {
@@ -623,7 +623,7 @@
       "apk_size_mb": 26.5,
       "apk_sha256": "0026bd25ce5b1c6bdc5bd2c9589a08a811ddc4fa7c994cf937729d5b7010619d",
       "license": "Apache-2.0",
-      "stars": 26442,
+      "stars": 26443,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -650,7 +650,7 @@
       "apk_size_mb": 42.7,
       "apk_sha256": "98d859045d149f0d589942a32dcd465c6b1b9cc71347f050ef5c6e6decef3ac0",
       "license": "Apache-2.0",
-      "stars": 26240,
+      "stars": 26259,
       "trust_score": 85,
       "trust_tier": "verified",
       "checks": {
@@ -677,7 +677,7 @@
       "apk_size_mb": 18.3,
       "apk_sha256": "b628704d300bf6bb3b0439c6e178c28567e035292f70367279465c4c8f980ccf",
       "license": "MIT",
-      "stars": 24855,
+      "stars": 24857,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -704,7 +704,7 @@
       "apk_size_mb": 32.8,
       "apk_sha256": "a4259bc2b4c105e925e3d7104efea77f07e68a714fd601baecfc511644be7e26",
       "license": "GPL-3.0",
-      "stars": 22952,
+      "stars": 22956,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -731,7 +731,7 @@
       "apk_size_mb": 64.5,
       "apk_sha256": "39e03a0b128d55d0ea7f111e99ba6ff77c2863b446425d864ec3e60413e5d14f",
       "license": "AGPL-3.0",
-      "stars": 22760,
+      "stars": 22762,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -758,7 +758,7 @@
       "apk_size_mb": 14.2,
       "apk_sha256": "6ec8cf9be90b88328e9298702b43be42c1d12f8843c34dddf8de6bee38115790",
       "license": "GPL-3.0",
-      "stars": 22439,
+      "stars": 22444,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -839,7 +839,7 @@
       "apk_size_mb": 38.9,
       "apk_sha256": "1474997227d2dc8187e5648810748a3e65aeacd343aca7ca4ba5e12ed33a60a2",
       "license": "Apache-2.0",
-      "stars": 20928,
+      "stars": 20929,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -866,7 +866,7 @@
       "apk_size_mb": 4.1,
       "apk_sha256": "d970f0cca82bea2778c5855a662d80a3be467d714ce43455634b71a656c97030",
       "license": "MIT",
-      "stars": 19150,
+      "stars": 19168,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -888,12 +888,12 @@
       "category": "System",
       "icon_url": "https://avatars.githubusercontent.com/u/4233744?v=4",
       "github_url": "https://github.com/tiann/iDroid",
-      "version": "v0.11.0",
-      "apk_url": "https://github.com/tiann/iDroid/releases/download/v0.11.0/iDroid-v0.11.0.apk",
-      "apk_size_mb": 35.5,
-      "apk_sha256": "27369108944b10dbbcd2ed744eb497fe0f6a691b36a92b3a4f38b01d12616e7c",
+      "version": "v0.12.0",
+      "apk_url": "https://github.com/tiann/iDroid/releases/download/v0.12.0/iDroid-v0.12.0.apk",
+      "apk_size_mb": 36.4,
+      "apk_sha256": "3990d036f47aebf5391faa9812a79b5ca5a536f70c7f93c8b4c9f528ff3fada8",
       "license": "GPL-3.0",
-      "stars": 18655,
+      "stars": 18747,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -905,7 +905,7 @@
       },
       "package_name": null,
       "created_at": "2026-12-09T12:52:57Z",
-      "updated_at": "2026-12-19T11:10:20Z"
+      "updated_at": "2026-12-22T16:41:53Z"
     },
     {
       "id": "material-components/material-components-android",
@@ -947,7 +947,7 @@
       "apk_size_mb": 17.6,
       "apk_sha256": "8d51dd7ee5bcb2328b2c8aa14620c3cf94fd40a8573cd26aa6476d841e2b2977",
       "license": "GPL-3.0",
-      "stars": 16516,
+      "stars": 16521,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -974,7 +974,7 @@
       "apk_size_mb": 63.0,
       "apk_sha256": "d2cf20e0d4b8b092f7a9fbc693359e41cf4eae48da2b62ee3fdc0d1d38a1f010",
       "license": "Custom",
-      "stars": 16414,
+      "stars": 16413,
       "trust_score": 80,
       "trust_tier": "verified",
       "checks": {
@@ -1001,7 +1001,7 @@
       "apk_size_mb": 239.1,
       "apk_sha256": "82490f5a05315b65a10290973c7ab713a95740ec50a616a17fb8ef48eb647a5c",
       "license": "Apache-2.0",
-      "stars": 16206,
+      "stars": 16207,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1082,7 +1082,7 @@
       "apk_size_mb": 13.9,
       "apk_sha256": "eaa165edba5b537a020b4da98b155449e2b14c5602db889127c019daa00b6b05",
       "license": "Custom",
-      "stars": 15217,
+      "stars": 15218,
       "trust_score": 40,
       "trust_tier": "fresh",
       "checks": {
@@ -1109,7 +1109,7 @@
       "apk_size_mb": 57.0,
       "apk_sha256": "8702f06decb8689f981bc16bc0a9a94868885377753265f8c1530ee561b79c3f",
       "license": "GPL-3.0",
-      "stars": 15062,
+      "stars": 15066,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1136,7 +1136,7 @@
       "apk_size_mb": 10.7,
       "apk_sha256": "34560ccb60798c071df1624eafddd0432f4178e2651d73496530f5863a30943b",
       "license": "Apache-2.0",
-      "stars": 14441,
+      "stars": 14440,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1163,7 +1163,7 @@
       "apk_size_mb": 4.1,
       "apk_sha256": null,
       "license": "Custom",
-      "stars": 14241,
+      "stars": 14242,
       "trust_score": 70,
       "trust_tier": "trusted",
       "checks": {
@@ -1217,7 +1217,7 @@
       "apk_size_mb": 8.8,
       "apk_sha256": "437dbb55540ac573f864938fc3595f69fc13df5d568b237aded9935559fe1353",
       "license": "GPL-3.0",
-      "stars": 13224,
+      "stars": 13223,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1271,7 +1271,7 @@
       "apk_size_mb": 26.4,
       "apk_sha256": "56cd0a6eda599b8870aeb70e1873f9a0891e05b2ada9eca73c94ccd951321038",
       "license": "MPL-2.0",
-      "stars": 11761,
+      "stars": 11762,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1325,7 +1325,7 @@
       "apk_size_mb": 55.1,
       "apk_sha256": "d5d7b35702892f0f2b93381ac818a57e6149e9d3920bd8a0ed493d156de21bce",
       "license": "Custom",
-      "stars": 10572,
+      "stars": 10576,
       "trust_score": 40,
       "trust_tier": "fresh",
       "checks": {
@@ -1352,7 +1352,7 @@
       "apk_size_mb": 385.5,
       "apk_sha256": "a04d283464b72d5734af22bff77a025c2b56b5679a95cbe5d57b8c31b41c0cb0",
       "license": "Custom",
-      "stars": 10359,
+      "stars": 10360,
       "trust_score": 55,
       "trust_tier": "trusted",
       "checks": {
@@ -1406,7 +1406,7 @@
       "apk_size_mb": 27.0,
       "apk_sha256": "2540d6d9352acd8b04d6210140630a380abb1bc46ad4745c89ad97603dee3c40",
       "license": "Custom",
-      "stars": 10031,
+      "stars": 10032,
       "trust_score": 80,
       "trust_tier": "verified",
       "checks": {
@@ -1433,7 +1433,7 @@
       "apk_size_mb": 94.7,
       "apk_sha256": "0f6bd577ba05904add6407cb7aa713e3f46507fb6d54c637160936200d489285",
       "license": "LGPL-3.0",
-      "stars": 8811,
+      "stars": 8814,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -1595,7 +1595,7 @@
       "apk_size_mb": 12.2,
       "apk_sha256": "f1a4ca3204a5b0e6af02ad7d43d78750a60e897dbbc6feaa43a78c8a9f6e8793",
       "license": "GPL-3.0",
-      "stars": 4445,
+      "stars": 4446,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1622,7 +1622,7 @@
       "apk_size_mb": 26.7,
       "apk_sha256": "7aaa8d9de16daeeb76813d31a6254c688a8a57e8c5ba92db80f7eccbc5e042f9",
       "license": "GPL-3.0",
-      "stars": 4260,
+      "stars": 4266,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1649,7 +1649,7 @@
       "apk_size_mb": 60.2,
       "apk_sha256": "2db62fedd1c85e760c8b5363dadf4ee074c4a06d1ec8d62b38842c6266eb67ce",
       "license": "GPL-3.0",
-      "stars": 4168,
+      "stars": 4167,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1838,7 +1838,7 @@
       "apk_size_mb": 79.8,
       "apk_sha256": "bebffff982b617006b8d1b54dc7ebfea4ed8a8954e81aecdefed44e49cbc5d28",
       "license": "GPL-3.0",
-      "stars": 1982,
+      "stars": 1983,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -1973,7 +1973,7 @@
       "apk_size_mb": 11.3,
       "apk_sha256": "8cac87948b69f53b4bf8f9a3457b661d80c65693e4d34df560d649c4c96968a4",
       "license": "GPL-3.0",
-      "stars": 1500,
+      "stars": 1501,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -2162,7 +2162,7 @@
       "apk_size_mb": 31.8,
       "apk_sha256": "1a8490a26a910d1ba319ee1b7372dd38d1829dbd9f09a9bae415bf3a300447a2",
       "license": "GPL-3.0",
-      "stars": 1055,
+      "stars": 1057,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -2243,7 +2243,7 @@
       "apk_size_mb": 125.6,
       "apk_sha256": "d32d4bcc2c5125ffdcfe83d9052a63cf7e16ed267fbf5d455a5ff2b337536123",
       "license": "GPL-3.0",
-      "stars": 534,
+      "stars": 535,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
