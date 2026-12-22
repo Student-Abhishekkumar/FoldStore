@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.foldstore.data.ApkInstaller
+import com.foldstore.data.AppInstallState
 import com.foldstore.data.CatalogLogic
 import com.foldstore.data.CatalogRepository
 import com.foldstore.data.StoreApp
@@ -157,6 +158,12 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun openInstalledOrInstall(item: StoreAppUi) {
+        // An available update must always download the new APK — never just launch the
+        // currently installed (old) version.
+        if (item.installState == AppInstallState.UPDATE_AVAILABLE) {
+            installApp(item.app)
+            return
+        }
         val pkg = item.app.packageName
         if (!pkg.isNullOrBlank()) {
             val launch = getApplication<Application>().packageManager.getLaunchIntentForPackage(pkg)

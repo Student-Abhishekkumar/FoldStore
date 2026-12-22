@@ -23,10 +23,17 @@ class CatalogLogicTest {
     @Test
     fun normalizeAndCompareVersions() {
         assertEquals("1.4.2", CatalogLogic.normalizeVersion("v1.4.2-release"))
+        assertEquals("1.0.15", CatalogLogic.normalizeVersion("locker-v1.0.15"))
+        assertEquals("26.1", CatalogLogic.normalizeVersion("K9MAIL_26_1"))
+        assertEquals("32.99", CatalogLogic.normalizeVersion("32.99s"))
+        assertEquals("1.2", CatalogLogic.normalizeVersion("release-1.2"))
+        assertEquals("", CatalogLogic.normalizeVersion("latest"))
         assertTrue(CatalogLogic.isUpdateAvailable("1.4.0", "v1.4.2"))
         assertTrue(CatalogLogic.isUpdateAvailable("1.9", "2.0.0"))
+        assertTrue(CatalogLogic.isUpdateAvailable("1.0.14", "locker-v1.0.15"))
         assertFalse(CatalogLogic.isUpdateAvailable("v1.4.2", "1.4.2"))
         assertFalse(CatalogLogic.isUpdateAvailable("2.0.0", "1.9.9"))
+        assertFalse(CatalogLogic.isUpdateAvailable("1.0.15", "locker-v1.0.15"))
     }
 
     @Test

@@ -31,7 +31,7 @@ adb install app-release.apk
 
 | Feature | Description |
 |---------|-------------|
-| **Top 10 by Stars** | Curates the top 10 highest-starred unique open-source Android apps per category from GitHub |
+| **Top by Stars** | Curates up to 100 (auto-growing to 500) highest-starred unique open-source Android apps per category from GitHub |
 | **8 Categories** | Dev, Games, Media, Privacy, Reading, Social, System, Tools |
 | **Trust Badges** | S-RANK (verified), A-RANK (trusted), NEW (fresh) — based on license, F-Droid listing, checksum, account age |
 | **SHA-256 Verified** | Every APK download is checksum-verified before installation |
@@ -53,7 +53,7 @@ adb install app-release.apk
 
 ## 🧠 Discovery Engine (`engine/`)
 
-A Python script (`discover.py`) runs daily via GitHub Actions:
+A Python script (`discover.py`) runs hourly via GitHub Actions (03:00 UTC was the old daily schedule; now `0 * * * *`):
 
 1. **Searches GitHub** for Android repos with **10k+ stars** per category
 2. **F-Droid / IzzyOnDroid** lookup for package names, icons, and trust signals
@@ -64,7 +64,7 @@ A Python script (`discover.py`) runs daily via GitHub Actions:
 ```bash
 # Run locally
 python -m pytest engine/test_engine.py -v
-python engine/discover.py --per-category 10 --out preview
+python engine/discover.py --per-category 100 --previous-catalog catalog.json --out preview
 python -m http.server 8000 --directory preview   # http://localhost:8000/
 ```
 
@@ -80,7 +80,10 @@ https://student-abhishekkumar.github.io/FoldStore/catalog.json
 1. Repo → **Settings** → **Pages** → Source: GitHub Actions
 2. Actions tab → Daily GitHub App Discovery → Run workflow
 
-The workflow runs nightly and regenerates the catalog from GitHub.
+The workflow runs hourly, regenerates the catalog from GitHub, commits it to `catalog.json` on
+`main` (which the app fetches via raw.githubusercontent.com), and deploys the web preview to Pages.
+If any category fills the current per-category limit, the next run auto-grows by 100 apps per
+category (100 → 200 → … up to the 500-per-category safety cap).
 
 ---
 
@@ -119,9 +122,23 @@ Open `android/` in **Android Studio**, let Gradle sync, then run on an emulator 
 ```powershell
 # Local server for testing catalog changes
 python -m http.server 8000 --directory preview
-# Emulator: http://10.0.2.2:8000/catalog.json
-# USB phone: adb reverse tcp:8000 tcp:8000 → http://localhost:8000/catalog.json
 ```
+
+Debug builds use the hosted catalog by default, so they work on a real phone with no local
+server. To test against a local server instead, pass a catalog URL override (the hosted catalog
+stays as fallback):
+
+```powershell
+# Emulator (10.0.2.2 is the emulator's alias for the host PC)
+./gradlew assembleDebug -Pfoldstore.catalogUrl=http://10.0.2.2:8000/catalog.json
+# USB phone: run `adb reverse tcp:8000 tcp:8000` first
+./gradlew assembleDebug -Pfoldstore.catalogUrl=http://127.0.0.1:8000/catalog.json
+# Phone on the same Wi-Fi (use your PC's LAN IP; allow port 8000 through the firewall)
+./gradlew assembleDebug -Pfoldstore.catalogUrl=http://192.168.1.50:8000/catalog.json
+```
+
+You can also put `foldstore.catalogUrl=...` in `android/local.properties` (git-ignored). Cleartext
+HTTP is only permitted in debug builds; release builds are HTTPS-only.
 
 Run tests:
 

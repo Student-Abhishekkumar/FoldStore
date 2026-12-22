@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -5,8 +7,25 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
-// Live GitHub Pages catalog for the FoldStore repo.
-val releaseCatalogUrl = "https://student-abhishekkumar.github.io/FoldStore/catalog.json"
+// Live hosted catalog for the FoldStore repo (served from the repo's main branch).
+val releaseCatalogUrl = "https://raw.githubusercontent.com/Student-Abhishekkumar/FoldStore/main/catalog.json"
+
+// Optional local-server override for development (e.g. `python -m http.server 8000 --directory preview`).
+// Set it per build with `-Pfoldstore.catalogUrl=http://<host>:8000/catalog.json` or add the line
+// `foldstore.catalogUrl=...` to android/local.properties (git-ignored).
+// Works for both emulators (http://10.0.2.2:8000/catalog.json), USB devices with
+// `adb reverse tcp:8000 tcp:8000` (http://127.0.0.1:8000/catalog.json), or a phone on the same
+// Wi-Fi as the PC (http://<pc-lan-ip>:8000/catalog.json).
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val catalogUrlOverride: String? =
+    (project.findProperty("foldstore.catalogUrl") as String?)?.trim()?.takeIf { it.isNotEmpty() }
+        ?: localProps.getProperty("foldstore.catalogUrl")?.trim()?.takeIf { it.isNotEmpty() }
+
+fun String.asBuildConfigString(): String =
+    "\"" + replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
 android {
     namespace = "com.foldstore"
@@ -22,9 +41,10 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Catalog URLs — available in all build types.
-        // Release uses GitHub Pages; debug uses emulator alias via buildConfigField override below.
-        buildConfigField("String", "CATALOG_URL", "\"https://raw.githubusercontent.com/Student-Abhishekkumar/FoldStore/main/catalog.json\"")
-        buildConfigField("String", "CATALOG_FALLBACK_URL", "\"https://raw.githubusercontent.com/Student-Abhishekkumar/FoldStore/main/catalog.json\"")
+        // Default is the hosted catalog; an optional local override (see above) is tried first
+        // and the hosted catalog remains the fallback.
+        buildConfigField("String", "CATALOG_URL", (catalogUrlOverride ?: releaseCatalogUrl).asBuildConfigString())
+        buildConfigField("String", "CATALOG_FALLBACK_URL", releaseCatalogUrl.asBuildConfigString())
     }
 
     signingConfigs {
@@ -50,10 +70,10 @@ android {
 
     buildTypes {
         debug {
-            // Points to your local PC server (`python -m http.server 8000 --directory preview`)
-            // via Android Emulator alias 10.0.2.2 (or `adb reverse tcp:8000 tcp:8000` -> localhost).
-            buildConfigField("String", "CATALOG_URL", "\"http://10.0.2.2:8000/catalog.json\"")
-            buildConfigField("String", "CATALOG_FALLBACK_URL", "\"http://127.0.0.1:8000/catalog.json\"")
+            // Debug builds use the same hosted catalog by default so they work on a real phone
+            // without a local server. To point a debug build at a local server instead, set
+            // `foldstore.catalogUrl` via -P or local.properties (hosted catalog stays as fallback).
+            // Debug-only manifest allows cleartext for local HTTP servers.
         }
         release {
             isMinifyEnabled = false

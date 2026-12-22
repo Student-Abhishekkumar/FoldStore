@@ -25,17 +25,18 @@ object CatalogLogic {
         else -> stars.toString()
     }
 
+    // First dotted numeric version in a tag, allowing a leading "v" or a non-alphanumeric
+    // separator before it, e.g. "v1.4.2-release", "locker-v1.0.15", "K9MAIL_26_1", "32.99s".
+    private val versionPattern = Regex("""(?i)(?:^|[^a-z0-9]|v)(\d+(?:\.\d+)*)""")
+
     /**
      * Normalize version tags like "v1.4.2-release" -> "1.4.2" for update checks.
      */
     fun normalizeVersion(version: String?): String {
         if (version.isNullOrBlank()) return ""
-        return version.trim()
-            .removePrefix("v")
-            .removePrefix("V")
-            .substringBefore("-")
-            .substringBefore("+")
-            .trim()
+        val candidate = version.trim().replace('_', '.')
+        val match = versionPattern.find(candidate) ?: return ""
+        return match.groupValues[1].trimEnd('.')
     }
 
     /**

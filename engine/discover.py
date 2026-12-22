@@ -1,12 +1,16 @@
-"""Daily GitHub discovery engine for FoldStore.
+"""Hourly GitHub discovery engine for FoldStore.
 
-Selects the top N (default 10) unique, highest-starred open-source mobile apps
+Selects the top N (default 100) unique, highest-starred open-source mobile apps
 per category from GitHub, cross-checks F-Droid / IzzyOnDroid indexes, resolves
 crisp icons, auto-translates non-English taglines to English (capped <= 80 chars),
 and emits static `catalog.json` + `meta.json`.
 
+When `--previous-catalog` is given, the per-category limit auto-grows by
+`--auto-grow-step` as soon as any category fills the previous limit (capped by
+`--max-per-category`).
+
 Usage:
-    python engine/discover.py --per-category 10 --out preview
+    python engine/discover.py --per-category 100 --previous-catalog catalog.json --out preview
     python engine/discover.py --dry-run --per-category 3
 """
 
@@ -97,6 +101,10 @@ class GitHubClient:
     def __init__(self, token: str | None = None, timeout: int = 15) -> None:
         self.timeout = timeout
         self.session = requests.Session()
+        # GitHub search API is rate-limited per minute (30/min authenticated,
+        # 10/min unauthenticated). Pace search calls so multi-page scans stay safe.
+        self._search_min_interval = 2.1 if token else 6.5
+        self._last_search_ts = 0.0
         headers = {
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
@@ -127,6 +135,11 @@ class GitHubClient:
                 )
             return 429, None
 
+        if is_search:
+            wait = self._search_min_interval - (time.monotonic() - self._last_search_ts)
+            if wait > 0:
+                time.sleep(wait)
+            self._last_search_ts = time.monotonic()
         self.requests_made += 1
         if is_search:
             self.search_requests += 1
@@ -223,17 +236,31 @@ def discover_candidate_repos(
             candidates[key] = repo
 
     # 1. Category-specific searches sorted by GitHub stars descending.
-    search_per_page = min(100, max(50, per_category * 2))
+    # Search deeper (up to GitHub's 1000-result cap) as per_category grows.
+    wanted = min(1000, max(50, per_category * 2))
+    search_per_page = min(100, wanted)
+    search_pages = max(1, (wanted + search_per_page - 1) // search_per_page)
     for _cat, query in CATEGORY_QUERIES:
         if client.rate_limited:
             break
-        status, data = client.get_json(
-            f"{GITHUB_API}/search/repositories",
-            params={"q": query, "sort": "stars", "order": "desc", "per_page": search_per_page},
-        )
-        if status == 200 and isinstance(data, dict):
-            for item in data.get("items", []):
+        for page in range(1, search_pages + 1):
+            status, data = client.get_json(
+                f"{GITHUB_API}/search/repositories",
+                params={
+                    "q": query,
+                    "sort": "stars",
+                    "order": "desc",
+                    "per_page": search_per_page,
+                    "page": page,
+                },
+            )
+            if status != 200 or not isinstance(data, dict):
+                break
+            items = data.get("items", [])
+            for item in items:
                 add_repo(item)
+            if len(items) < search_per_page:
+                break
 
     # 1b. Broad global search: all Android repos with 10k+ stars, any category.
     if not client.rate_limited:
@@ -286,6 +313,37 @@ def discover_candidate_repos(
     ordered = list(candidates.values())
     ordered.sort(key=lambda r: int(r.get("stargazers_count", 0)), reverse=True)
     return ordered
+
+
+def resolve_per_category(
+    previous_catalog: dict[str, Any] | None,
+    requested: int,
+    grow_step: int = 100,
+    max_per_category: int = 500,
+) -> int:
+    """Compute the effective per-category limit, auto-growing when the cap is full.
+
+    Starts from max(requested, previous catalog's per_category). If any category in
+    the previous catalog already reached that limit (i.e. the limit was touched),
+    increases it by [grow_step], capped at [max_per_category] (0 = no cap).
+    """
+    requested = max(1, int(requested))
+    limit = requested
+    if isinstance(previous_catalog, dict):
+        try:
+            prev_limit = int(previous_catalog.get("per_category") or 0)
+        except (TypeError, ValueError):
+            prev_limit = 0
+        limit = max(limit, prev_limit)
+        counts: dict[str, int] = defaultdict(int)
+        for app in previous_catalog.get("apps") or []:
+            if isinstance(app, dict):
+                counts[str(app.get("category") or "Tools")] += 1
+        if grow_step > 0 and counts and max(counts.values()) >= limit:
+            limit += int(grow_step)
+    if max_per_category and limit > max_per_category:
+        limit = max_per_category
+    return max(1, limit)
 
 
 def select_top_unique_per_category(
@@ -491,6 +549,13 @@ def build_catalog(
 
     translator.save_cache()
 
+    # Never write a partial catalog if GitHub throttled us mid-run; the workflow
+    # keeps the last good catalog.json when this raises.
+    if client.core_rate_limited or client.search_rate_limited:
+        raise RuntimeError(
+            "GitHub API rate limit reached mid-run; aborting so the previous catalog stays intact."
+        )
+
     selected = select_top_unique_per_category(discovered, per_category=per_category)
     categories_present = sorted({a["category"] for a in selected})
 
@@ -513,12 +578,30 @@ def build_catalog(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="FoldStore daily GitHub top-10-per-category discovery engine")
+    parser = argparse.ArgumentParser(description="FoldStore hourly GitHub top-N-per-category discovery engine")
     parser.add_argument(
         "--per-category",
         type=int,
-        default=10,
-        help="Top unique starred apps to select per category (default: 10)",
+        default=100,
+        help="Top unique starred apps to select per category (default: 100)",
+    )
+    parser.add_argument(
+        "--previous-catalog",
+        type=str,
+        default=None,
+        help="Existing catalog.json used to detect a filled per-category cap and auto-grow.",
+    )
+    parser.add_argument(
+        "--auto-grow-step",
+        type=int,
+        default=100,
+        help="How many apps to add to per-category when the previous limit was filled (default: 100).",
+    )
+    parser.add_argument(
+        "--max-per-category",
+        type=int,
+        default=500,
+        help="Safety cap for auto-grow per category (default: 500, 0 = uncapped).",
     )
     parser.add_argument(
         "--max-inspect",
@@ -540,8 +623,31 @@ def main(argv: list[str] | None = None) -> int:
 
     token = os.getenv("GITHUB_TOKEN") or None
     seed_path = Path(args.seed_file) if args.seed_file else None
+
+    previous_catalog = None
+    if args.previous_catalog:
+        prev_path = Path(args.previous_catalog)
+        if prev_path.exists():
+            try:
+                previous_catalog = json.loads(prev_path.read_text(encoding="utf-8"))
+            except Exception as exc:
+                print(f"[discover] Could not parse previous catalog {prev_path}: {exc}", file=sys.stderr)
+        else:
+            print(f"[discover] No previous catalog at {prev_path}; using --per-category as-is.")
+    requested_per_category = max(1, args.per_category)
+    effective_per_category = resolve_per_category(
+        previous_catalog,
+        requested_per_category,
+        grow_step=args.auto_grow_step,
+        max_per_category=args.max_per_category,
+    )
+    if effective_per_category != requested_per_category:
+        print(
+            f"[discover] Auto-grow: per-category limit {requested_per_category} "
+            f"-> {effective_per_category} (previous limit was filled)."
+        )
     catalog = build_catalog(
-        per_category=max(1, args.per_category),
+        per_category=effective_per_category,
         max_inspect=args.max_inspect,
         token=token,
         skip_fdroid=args.skip_fdroid,

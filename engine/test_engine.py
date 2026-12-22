@@ -10,7 +10,7 @@ ENGINE_DIR = Path(__file__).resolve().parent
 if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
-from discover import select_top_unique_per_category
+from discover import resolve_per_category, select_top_unique_per_category
 from icons import classify_category, pretty_app_name, resolve_icon_url, sanitize_tagline
 from translate import EnglishTranslator, needs_translation
 from trust import (
@@ -102,6 +102,26 @@ def test_select_top_unique_per_category_sorts_by_stars():
     assert stars_list == sorted(stars_list, reverse=True)
     # Unique IDs strictly enforced.
     assert len({a["id"].lower() for a in selected}) == len(selected)
+
+
+def test_resolve_per_category_auto_grows_when_limit_is_filled():
+    def make_catalog(per_category, counts):
+        apps = []
+        for cat, n in counts.items():
+            apps += [{"id": f"org/{cat}-{i}", "category": cat} for i in range(n)]
+        return {"per_category": per_category, "apps": apps}
+
+    # Not touched: stays at requested limit.
+    assert resolve_per_category(make_catalog(100, {"Tools": 42, "Media": 7}), 100) == 100
+    # Any category hits the previous limit: grow by one step.
+    assert resolve_per_category(make_catalog(100, {"Tools": 100, "Media": 7}), 100) == 200
+    # Keeps grown limit even when requested is lower, and grows again when filled.
+    assert resolve_per_category(make_catalog(200, {"Tools": 150}), 100) == 200
+    assert resolve_per_category(make_catalog(200, {"Tools": 200}), 100) == 300
+    # Never exceeds the safety cap.
+    assert resolve_per_category(make_catalog(500, {"Tools": 500}), 100, max_per_category=500) == 500
+    # No previous catalog -> requested value.
+    assert resolve_per_category(None, 100) == 100
 
 
 def test_resolve_icon_url_priority():

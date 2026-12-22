@@ -27,6 +27,7 @@ class CatalogRepository(private val context: Context) {
             // Try primary URL (emulator alias in debug, GitHub Pages in release), then fallback.
             val urls = listOf(BuildConfig.CATALOG_URL, BuildConfig.CATALOG_FALLBACK_URL).distinct()
             var lastError: Throwable? = null
+            val failures = mutableListOf<String>()
             for (url in urls) {
                 try {
                     val req = Request.Builder()
@@ -44,6 +45,7 @@ class CatalogRepository(private val context: Context) {
                     }
                 } catch (t: Throwable) {
                     lastError = t
+                    failures += "$url (${t.message ?: t.javaClass.simpleName})"
                 }
             }
 
@@ -53,7 +55,13 @@ class CatalogRepository(private val context: Context) {
                     .onSuccess { return@withContext Result.success(it) }
             }
 
-            Result.failure(lastError ?: IllegalStateException("Unable to load catalog"))
+            val detail = failures.joinToString("; ")
+            Result.failure(
+                IllegalStateException(
+                    if (detail.isEmpty()) "Unable to load catalog" else "Failed to load catalog: $detail",
+                    lastError,
+                )
+            )
         }
 
     fun decorateWithInstallState(apps: List<StoreApp>): List<StoreAppUi> {
