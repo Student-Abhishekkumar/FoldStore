@@ -68,6 +68,8 @@ DEFAULT_SEEDS_PATH = Path(__file__).resolve().parent / "seeds.json"
 ALL_CATEGORIES = (
     "Productivity",
     "Media",
+    "Music",
+    "Art",
     "Privacy",
     "Tools",
     "Reading",
@@ -78,20 +80,31 @@ ALL_CATEGORIES = (
     "System",
 )
 
+# Star floor per category. Most categories require 10k+ stars; Music and Art are
+# smaller niches where well-made open-source apps rarely reach 10k stars, so they
+# use lower floors to surface real apps (still requiring a release APK + trust check).
+DEFAULT_MIN_STARS = 10000
+CATEGORY_MIN_STARS: dict[str, int] = {
+    "Music": 1000,
+    "Art": 200,
+}
+
 # High-signal GitHub search queries per category sorted by stars descending.
-# Filters to repos with 10k+ GitHub stars so the store only shows
-# well-established open-source Android apps.
-CATEGORY_QUERIES: tuple[tuple[str, str], ...] = (
-    ("Productivity", "topic:android (notes OR todo OR calendar OR planner) archived:false fork:false stars:>=10000"),
-    ("Media", "topic:android (music OR video OR player OR podcast OR gallery) archived:false fork:false stars:>=10000"),
-    ("Privacy", "topic:android (privacy OR vpn OR password OR authenticator OR encrypted) archived:false fork:false stars:>=10000"),
-    ("Reading", "topic:android (reader OR ebook OR manga OR rss OR epub) archived:false fork:false stars:>=10000"),
-    ("Finance", "topic:android (expense OR budget OR finance OR wallet) archived:false fork:false stars:>=10000"),
-    ("Social", "topic:android (chat OR messenger OR matrix OR mastodon OR email) archived:false fork:false stars:>=10000"),
-    ("Dev", "topic:android (terminal OR git OR ssh OR markdown OR code) archived:false fork:false stars:>=10000"),
-    ("Games", "topic:android (emulator OR game OR retro OR chess) archived:false fork:false stars:>=10000"),
-    ("System", "topic:android (launcher OR keyboard OR backup OR shizuku OR file-manager) archived:false fork:false stars:>=10000"),
-    ("Tools", "topic:android topic:open-source archived:false fork:false stars:>=10000"),
+# `{stars}` is replaced with the category's star floor. GitHub search allows at
+# most 5 boolean operators per query, so each list has <=5 OR terms.
+CATEGORY_QUERIES: tuple[tuple[str, str, int], ...] = (
+    ("Productivity", "topic:android (notes OR todo OR calendar OR planner) archived:false fork:false stars:>={stars}", DEFAULT_MIN_STARS),
+    ("Media", "topic:android (music OR video OR player OR podcast OR gallery) archived:false fork:false stars:>={stars}", DEFAULT_MIN_STARS),
+    ("Music", "topic:android (music OR audio OR podcast OR mp3 OR equalizer) archived:false fork:false stars:>={stars}", CATEGORY_MIN_STARS["Music"]),
+    ("Art", "topic:android (drawing OR painting OR sketch OR illustration OR pixel-art) archived:false fork:false stars:>={stars}", CATEGORY_MIN_STARS["Art"]),
+    ("Privacy", "topic:android (privacy OR vpn OR password OR authenticator OR encrypted) archived:false fork:false stars:>={stars}", DEFAULT_MIN_STARS),
+    ("Reading", "topic:android (reader OR ebook OR manga OR rss OR epub) archived:false fork:false stars:>={stars}", DEFAULT_MIN_STARS),
+    ("Finance", "topic:android (expense OR budget OR finance OR wallet) archived:false fork:false stars:>={stars}", DEFAULT_MIN_STARS),
+    ("Social", "topic:android (chat OR messenger OR matrix OR mastodon OR email) archived:false fork:false stars:>={stars}", DEFAULT_MIN_STARS),
+    ("Dev", "topic:android (terminal OR git OR ssh OR markdown OR code) archived:false fork:false stars:>={stars}", DEFAULT_MIN_STARS),
+    ("Games", "topic:android (emulator OR game OR retro OR chess) archived:false fork:false stars:>={stars}", DEFAULT_MIN_STARS),
+    ("System", "topic:android (launcher OR keyboard OR backup OR shizuku OR file-manager) archived:false fork:false stars:>={stars}", DEFAULT_MIN_STARS),
+    ("Tools", "topic:android topic:open-source archived:false fork:false stars:>={stars}", DEFAULT_MIN_STARS),
 )
 
 
@@ -240,9 +253,10 @@ def discover_candidate_repos(
     wanted = min(1000, max(50, per_category * 2))
     search_per_page = min(100, wanted)
     search_pages = max(1, (wanted + search_per_page - 1) // search_per_page)
-    for _cat, query in CATEGORY_QUERIES:
+    for _cat, query_template, min_stars in CATEGORY_QUERIES:
         if client.rate_limited:
             break
+        query = query_template.format(stars=min_stars)
         for page in range(1, search_pages + 1):
             status, data = client.get_json(
                 f"{GITHUB_API}/search/repositories",
@@ -396,8 +410,10 @@ def process_repository(
     if not full_name or "/" not in full_name or repo.get("archived"):
         return None
 
-    # Hard floor: only repos with 10k+ GitHub stars qualify (matches CATEGORY_QUERIES).
-    if int(repo.get("stargazers_count", 0)) < 10000:
+    stars = int(repo.get("stargazers_count", 0))
+    category = classify_category(repo.get("description"), repo.get("topics") or [], repo.get("name"))
+    # Category-specific star floor (10k default; lower for niche Music/Art categories).
+    if stars < CATEGORY_MIN_STARS.get(category, DEFAULT_MIN_STARS):
         return None
 
     owner_info = repo.get("owner") or {}
@@ -444,7 +460,6 @@ def process_repository(
     sha256 = extract_sha256(apk_asset, release_body=release_body, asset_list=assets)
     checksum_present = bool(sha256) or has_checksum_asset(assets)
 
-    stars = int(repo.get("stargazers_count", 0))
     score, tier, checks = compute_trust_score(
         license_spdx=license_spdx,
         fdroid_listed=fdroid_listed,
@@ -462,7 +477,6 @@ def process_repository(
         return None
 
     raw_desc = str(repo.get("description") or "")
-    category = classify_category(raw_desc, repo.get("topics") or [], repo.get("name"))
     # Clean first, translate to English if non-English, then enforce 80-char cap.
     cleaned_desc = sanitize_tagline(raw_desc, max_len=240)
     english_desc = translator.to_english(cleaned_desc, category=category)

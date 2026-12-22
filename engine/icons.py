@@ -25,7 +25,9 @@ FASTLANE_SCREENSHOT_DIR = "fastlane/metadata/android/en-US/images/phoneScreensho
 
 CATEGORY_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Privacy", ("vpn", "wireguard", "tor", "proxy", "firewall", "privacy", "encrypted", "encryption", "password", "totp", "2fa", "authenticator", "adblock", "dns")),
-    ("Media", ("music", "audio", "podcast", "video", "player", "streaming", "youtube", "spotify", "radio", "camera", "gallery", "photo", "editor", "mp3", "iptv", "anime")),
+    ("Music", ("music", "audio", "podcast", "mp3", "equalizer", "lyrics", "song", "songs", "album", "playlist", "radio", "instrument", "metronome", "tuner", "audiobook", "audiobooks", "music-player")),
+    ("Art", ("drawing", "draw", "paint", "painting", "sketch", "sketching", "illustration", "illustrations", "artist", "pixel-art", "pixel art", "animation", "collage", "doodle", "canvas", "calligraphy", "vector", "image manipulation", "photo editor", "image editor", "image toolbox", "digital art", "3d modeling")),
+    ("Media", ("video", "player", "streaming", "youtube", "spotify", "camera", "gallery", "photo", "editor", "iptv", "anime", "movie", "movies", "subtitle")),
     ("Reading", ("reader", "ebook", "epub", "pdf", "manga", "comic", "rss", "news", "feed", "article", "novel", "book", "dictionary", "wiki")),
     ("Finance", ("expense", "budget", "finance", "money", "wallet", "crypto", "bitcoin", "ledger", "invoice", "bank", "currency")),
     ("Social", ("chat", "messenger", "matrix", "mastodon", "lemmy", "reddit", "forum", "social", "email", "mail", "irc", "xmpp", "sms")),

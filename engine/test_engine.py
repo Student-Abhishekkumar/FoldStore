@@ -45,11 +45,16 @@ def test_pretty_app_name_formats_slugs():
 
 def test_classify_category_matches_keywords():
     assert classify_category("Encrypted TOTP 2FA authenticator", []) == "Privacy"
-    assert classify_category("Simple podcast player", ["audio"]) == "Media"
+    assert classify_category("Simple podcast player", ["audio"]) == "Music"
     assert classify_category("Minimal markdown notes", []) == "Dev"
     assert classify_category("Handy gadget", []) == "Tools"
     assert classify_category("DeepSeek Harness mobile client", []) == "Tools"
     assert classify_category("A to-do list, time tracker and daily planner", []) == "Productivity"
+    assert classify_category("Open-source music streaming player", []) == "Music"
+    assert classify_category("Podcast manager for Android", []) == "Music"
+    assert classify_category("Digital painting and sketching app for stylus", []) == "Art"
+    assert classify_category("Powerful image manipulation and photo editor", []) == "Art"
+    assert classify_category("Material video player with subtitles", []) == "Media"
 
 
 def test_needs_translation_detects_non_english():
