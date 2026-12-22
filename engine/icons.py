@@ -25,16 +25,18 @@ FASTLANE_SCREENSHOT_DIR = "fastlane/metadata/android/en-US/images/phoneScreensho
 
 CATEGORY_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Privacy", ("vpn", "wireguard", "tor", "proxy", "firewall", "privacy", "encrypted", "encryption", "password", "totp", "2fa", "authenticator", "adblock", "dns")),
-    ("Music", ("music", "audio", "podcast", "mp3", "equalizer", "lyrics", "song", "songs", "album", "playlist", "radio", "instrument", "metronome", "tuner", "audiobook", "audiobooks", "music-player")),
+    ("Music", ("music", "podcast", "mp3", "equalizer", "lyrics", "song", "songs", "album", "playlist", "radio", "instrument", "metronome", "tuner", "audiobook", "audiobooks", "music-player")),
+    # Games and System come before Art so a keyboard app that mentions "drawing"
+    # or a roguelike with "pixel-art" topics is not filed under Art.
+    ("Games", ("game", "emulator", "retro", "chess", "puzzle", "sudoku", "arcade", "rpg", "roguelike", "nes", "gba", "psp")),
+    ("System", ("launcher", "keyboard", "ime", "widget", "wallpaper", "theme", "battery", "backup", "file manager", "explorer", "root", "shizuku", "lsposed", "magisk", "monitor", "cleaner")),
     ("Art", ("drawing", "draw", "paint", "painting", "sketch", "sketching", "illustration", "illustrations", "artist", "pixel-art", "pixel art", "animation", "collage", "doodle", "canvas", "calligraphy", "vector", "image manipulation", "photo editor", "image editor", "image toolbox", "digital art", "3d modeling")),
-    ("Media", ("video", "player", "streaming", "youtube", "spotify", "camera", "gallery", "photo", "editor", "iptv", "anime", "movie", "movies", "subtitle")),
+    ("Media", ("video", "player", "streaming", "youtube", "spotify", "camera", "gallery", "photo", "editor", "iptv", "anime", "movie", "movies", "subtitle", "subtitles")),
     ("Reading", ("reader", "ebook", "epub", "pdf", "manga", "comic", "rss", "news", "feed", "article", "novel", "book", "dictionary", "wiki")),
     ("Finance", ("expense", "budget", "finance", "money", "wallet", "crypto", "bitcoin", "ledger", "invoice", "bank", "currency")),
     ("Social", ("chat", "messenger", "matrix", "mastodon", "lemmy", "reddit", "forum", "social", "email", "mail", "irc", "xmpp", "sms")),
     ("Dev", ("terminal", "shell", "ssh", "git", "code", "compiler", "debug", "logcat", "adb", "http", "api", "json", "regex", "termux", "markdown")),
     ("Productivity", ("note", "notes", "todo", "to-do", "task", "planner", "calendar", "habit", "timer", "pomodoro", "clock", "alarm", "calculator", "scanner", "ocr", "checklist", "journal", "diary")),
-    ("Games", ("game", "emulator", "retro", "chess", "puzzle", "sudoku", "arcade", "rpg", "nes", "gba", "psp")),
-    ("System", ("launcher", "keyboard", "ime", "widget", "wallpaper", "theme", "battery", "backup", "file manager", "explorer", "root", "shizuku", "lsposed", "magisk", "monitor", "cleaner")),
 )
 
 _MD_IMAGE_RE = re.compile(r"!\[[^\]]*\]\([^)]+\)")

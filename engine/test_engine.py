@@ -10,7 +10,7 @@ ENGINE_DIR = Path(__file__).resolve().parent
 if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
-from discover import resolve_per_category, select_top_unique_per_category
+from discover import looks_like_library, resolve_per_category, select_top_unique_per_category
 from icons import classify_category, pretty_app_name, resolve_icon_url, sanitize_tagline
 from translate import EnglishTranslator, needs_translation
 from trust import (
@@ -55,6 +55,19 @@ def test_classify_category_matches_keywords():
     assert classify_category("Digital painting and sketching app for stylus", []) == "Art"
     assert classify_category("Powerful image manipulation and photo editor", []) == "Art"
     assert classify_category("Material video player with subtitles", []) == "Media"
+    # Non-art apps must not be pulled into Art by loose keyword matches.
+    assert classify_category("A Text Editor inside a keyboard, drawing inspiration from 8pen", ["keyboard", "ime"]) == "System"
+    assert classify_category("Traditional roguelike game with pixel-art graphics", ["game", "pixel-art"]) == "Games"
+    # Audio tools/downloaders stay out of Music; subtitles apps stay out of Music.
+    assert classify_category("Video/Audio Downloader for Android", []) == "Media"
+    assert classify_category("Live translated subtitles from computer or microphone audio", []) == "Media"
+
+
+def test_looks_like_library_rejects_sdks_but_keeps_apps():
+    assert looks_like_library("Image loading library designed for Compose Multiplatform and Android View.") is True
+    assert looks_like_library("Cross-platform video player & audio player for Flutter & Dart.") is True
+    assert looks_like_library("A sane music player built with media3 and material design library that is fast.") is False
+    assert looks_like_library("A native Android digital painting app powered by the Krita core engine") is False
 
 
 def test_needs_translation_detects_non_english():

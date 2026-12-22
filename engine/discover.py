@@ -20,6 +20,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import sys
 import time
 from collections import defaultdict
@@ -64,6 +65,24 @@ GITHUB_API = "https://api.github.com"
 FDROID_INDEX_URL = "https://f-droid.org/repo/index-v1.json"
 IZZY_INDEX_URL = "https://apt.izzysoft.de/fdroid/repo/index-v1.json"
 DEFAULT_SEEDS_PATH = Path(__file__).resolve().parent / "seeds.json"
+
+# Repositories whose description marks them as a library/SDK rather than an
+# installable Android app. They sometimes ship a sample APK release, so they
+# would otherwise slip into the catalog (e.g. image-loading or media-player
+# libraries). Keep the pattern narrow so app descriptions that merely mention
+# a "material design library" are not excluded.
+_NON_APP_DESC_RE = re.compile(
+    r"\bloading library\b"
+    r"|\blibrary (designed )?for\b"
+    r"|\b(is|are) (an? )?(open[- ]source )?(library|sdk|framework|plugin|binding|bindings)\b"
+    r"|\bfor flutter\b",
+    re.IGNORECASE,
+)
+
+
+def looks_like_library(description: str | None) -> bool:
+    """Return True when a repo description clearly describes a library/SDK, not an app."""
+    return bool(_NON_APP_DESC_RE.search(description or ""))
 
 ALL_CATEGORIES = (
     "Productivity",
@@ -408,6 +427,10 @@ def process_repository(
     """Inspect a candidate repo's latest release, trust score, icon URL, and English tagline."""
     full_name = str(repo.get("full_name", "")).strip()
     if not full_name or "/" not in full_name or repo.get("archived"):
+        return None
+
+    raw_description = str(repo.get("description") or "")
+    if looks_like_library(raw_description):
         return None
 
     stars = int(repo.get("stargazers_count", 0))
