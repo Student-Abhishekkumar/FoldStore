@@ -20,6 +20,7 @@ class CatalogRepository(private val context: Context) {
         .build()
 
     private val cacheFile = File(context.filesDir, "catalog_cache.json")
+    private val installedPrefs = context.getSharedPreferences("foldstore_installed", Context.MODE_PRIVATE)
 
     suspend fun loadCatalog(forceRefresh: Boolean = false): Result<CatalogResponse> =
         withContext(Dispatchers.IO) {
@@ -124,7 +125,7 @@ class CatalogRepository(private val context: Context) {
     fun decorateWithInstallState(apps: List<StoreApp>): List<StoreAppUi> {
         val pm = context.packageManager
         return apps.map { app ->
-            val pkg = app.packageName
+            val pkg = resolvePackageName(app)
             if (pkg.isNullOrBlank()) {
                 StoreAppUi(app = app)
             } else {
@@ -139,9 +140,42 @@ class CatalogRepository(private val context: Context) {
                     app = app,
                     installState = state,
                     installedVersion = installedVersion,
+                    resolvedPackageName = pkg,
                 )
             }
         }
+    }
+
+    /**
+     * Catalog package names come from F-Droid metadata when available. For GitHub-only
+     * apps, use the package name recorded from the downloaded APK (or backfill it from
+     * a cached APK) so Installed/Open detection works after an in-app install.
+     */
+    private fun resolvePackageName(app: StoreApp): String? {
+        val fromCatalog = app.packageName?.takeIf { it.isNotBlank() }
+        if (fromCatalog != null) return fromCatalog
+        installedPrefs.getString(app.id, null)?.takeIf { it.isNotBlank() }?.let { return it }
+
+        val fromCache = findPackageNameInCachedApk(app.id) ?: return null
+        installedPrefs.edit().putString(app.id, fromCache).apply()
+        return fromCache
+    }
+
+    private fun findPackageNameInCachedApk(appId: String): String? {
+        val prefix = appId.replace("/", "_") + "_"
+        val apkDir = File(context.cacheDir, "apks")
+        val cached = apkDir.listFiles()
+            ?.filter { it.isFile && it.name.startsWith(prefix) && it.name.endsWith(".apk") }
+            ?.maxByOrNull { it.lastModified() }
+            ?: return null
+        val pm = context.packageManager
+        val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            pm.getPackageArchiveInfo(cached.absolutePath, PackageManager.PackageInfoFlags.of(0))
+        } else {
+            @Suppress("DEPRECATION")
+            pm.getPackageArchiveInfo(cached.absolutePath, 0)
+        }
+        return info?.packageName?.takeIf { it.isNotBlank() }
     }
 
     private fun getInstalledVersion(pm: PackageManager, packageName: String): String? {

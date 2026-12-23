@@ -2,10 +2,11 @@ package com.foldstore.data
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInstaller
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -24,10 +25,11 @@ class ApkInstaller(private val context: Context) {
         .build()
 
     private val apkDir = File(context.cacheDir, "apks").apply { mkdirs() }
+    private val installedPrefs = context.getSharedPreferences("foldstore_installed", Context.MODE_PRIVATE)
 
     /**
-     * Downloads the APK, verifies SHA-256 when provided, and launches Android's
-     * native PackageInstaller confirmation screen.
+     * Downloads the APK, verifies SHA-256 when provided, remembers its package name,
+     * and launches Android's native PackageInstaller confirmation screen.
      */
     suspend fun downloadAndInstall(
         app: StoreApp,
@@ -35,7 +37,13 @@ class ApkInstaller(private val context: Context) {
     ): Result<Unit> {
         val safeName = app.id.replace("/", "_") + "_" +
             CatalogLogic.normalizeVersion(app.version).ifEmpty { "latest" } + ".apk"
-        return downloadAndInstallApk(app.apkUrl, safeName, app.apkSha256, onProgress)
+        return downloadVerifiedApk(app.apkUrl, safeName, app.apkSha256, onProgress)
+            .mapCatching { apk ->
+                if (!apk.packageName.isNullOrBlank()) {
+                    installedPrefs.edit().putString(app.id, apk.packageName).apply()
+                }
+                launchInstaller(apk.file)
+            }
     }
 
     /** Downloads any APK from [sourceUrl], verifies SHA-256, and launches the installer. */
@@ -44,7 +52,21 @@ class ApkInstaller(private val context: Context) {
         fileName: String,
         expectedSha256: String?,
         onProgress: (Float) -> Unit,
-    ): Result<Unit> = withContext(Dispatchers.IO) {
+    ): Result<Unit> = downloadVerifiedApk(sourceUrl, fileName, expectedSha256, onProgress)
+        .mapCatching { apk -> launchInstaller(apk.file) }
+
+    private data class VerifiedApk(
+        val file: File,
+        val packageName: String?,
+        val versionName: String?,
+    )
+
+    private suspend fun downloadVerifiedApk(
+        sourceUrl: String,
+        fileName: String,
+        expectedSha256: String?,
+        onProgress: (Float) -> Unit,
+    ): Result<VerifiedApk> = withContext(Dispatchers.IO) {
         runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
                 !context.packageManager.canRequestPackageInstalls()
@@ -96,19 +118,61 @@ class ApkInstaller(private val context: Context) {
                 error("SHA-256 verification failed! APK was deleted for safety.")
             }
 
+            val archiveInfo = readArchiveInfo(target)
             onProgress(1f)
+            VerifiedApk(target, archiveInfo?.packageName, archiveInfo?.versionName)
+        }
+    }
 
-            val apkUri = FileProvider.getUriForFile(
-                context,
-                "${context.packageName}.fileprovider",
-                target,
-            )
-            val installIntent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(apkUri, "application/vnd.android.package-archive")
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    private fun readArchiveInfo(file: File): android.content.pm.PackageInfo? {
+        val pm = context.packageManager
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            pm.getPackageArchiveInfo(file.absolutePath, PackageManager.PackageInfoFlags.of(0))
+        } else {
+            @Suppress("DEPRECATION")
+            pm.getPackageArchiveInfo(file.absolutePath, 0)
+        }
+    }
+
+    /**
+     * Opens the system PackageInstaller session directly (instead of an implicit
+     * ACTION_VIEW intent, which some devices resolve to a browser).
+     */
+    private fun launchInstaller(file: File) {
+        val packageInstaller = context.packageManager.packageInstaller
+        val params = PackageInstaller.SessionParams(
+            PackageInstaller.SessionParams.MODE_FULL_INSTALL,
+        ).apply {
+            setSize(file.length())
+        }
+        val sessionId = packageInstaller.createSession(params)
+        val session = packageInstaller.openSession(sessionId)
+        try {
+            session.openWrite("base.apk", 0, file.length()).use { output ->
+                file.inputStream().use { input -> input.copyTo(output) }
+                session.fsync(output)
             }
-            context.startActivity(installIntent)
+            val resultIntent = Intent(context, InstallResultReceiver::class.java).apply {
+                action = InstallResultReceiver.ACTION_INSTALL_RESULT
+                putExtra(InstallResultReceiver.EXTRA_SESSION_ID, sessionId)
+            }
+            val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_MUTABLE
+            } else {
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT
+            }
+            val pendingIntent = android.app.PendingIntent.getBroadcast(
+                context,
+                sessionId,
+                resultIntent,
+                flags,
+            )
+            session.commit(pendingIntent.intentSender)
+        } catch (t: Throwable) {
+            session.abandon()
+            throw t
+        } finally {
+            session.close()
         }
     }
 }

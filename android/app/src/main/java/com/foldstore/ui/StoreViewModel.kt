@@ -220,7 +220,7 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
             installApp(item.app)
             return
         }
-        val pkg = item.app.packageName
+        val pkg = item.resolvedPackageName ?: item.app.packageName
         if (!pkg.isNullOrBlank()) {
             val launch = getApplication<Application>().packageManager.getLaunchIntentForPackage(pkg)
             if (launch != null) {

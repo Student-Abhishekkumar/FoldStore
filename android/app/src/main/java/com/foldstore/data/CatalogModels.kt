@@ -59,6 +59,8 @@ data class StoreAppUi(
     val app: StoreApp,
     val installState: AppInstallState = AppInstallState.NOT_INSTALLED,
     val installedVersion: String? = null,
+    /** Package name resolved from catalog metadata, install history, or cached APK. */
+    val resolvedPackageName: String? = null,
 )
 
 /** A newer FoldStore release found on GitHub Releases (in-app self-update). */
