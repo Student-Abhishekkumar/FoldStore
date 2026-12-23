@@ -99,13 +99,11 @@ ALL_CATEGORIES = (
     "System",
 )
 
-# Star floor per category. Most categories require 10k+ stars; Music and Art are
-# smaller niches where well-made open-source apps rarely reach 10k stars, so they
-# use lower floors to surface real apps (still requiring a release APK + trust check).
+# Star floor per category: every category requires 10k+ GitHub stars, with no
+# niche exceptions (all apps must clear the same quality bar).
 DEFAULT_MIN_STARS = 10000
 CATEGORY_MIN_STARS: dict[str, int] = {
-    "Music": 1000,
-    "Art": 200,
+    category: DEFAULT_MIN_STARS for category in ALL_CATEGORIES
 }
 
 # High-signal GitHub search queries per category sorted by stars descending.
@@ -124,6 +122,14 @@ CATEGORY_QUERIES: tuple[tuple[str, str, int], ...] = (
     ("Games", "topic:android (emulator OR game OR retro OR chess) archived:false fork:false stars:>={stars}", DEFAULT_MIN_STARS),
     ("System", "topic:android (launcher OR keyboard OR backup OR shizuku OR file-manager) archived:false fork:false stars:>={stars}", DEFAULT_MIN_STARS),
     ("Tools", "topic:android topic:open-source archived:false fork:false stars:>={stars}", DEFAULT_MIN_STARS),
+    # Broader sweeps catch real apps whose descriptions mention Android without
+    # carrying the `android` topic. The trust/APK checks and star floor still apply.
+    ("Tools", "android in:description archived:false fork:false stars:>={stars}", DEFAULT_MIN_STARS),
+    ("Tools", "android in:name archived:false fork:false stars:>={stars}", DEFAULT_MIN_STARS),
+    ("Tools", "topic:android-app archived:false fork:false stars:>={stars}", DEFAULT_MIN_STARS),
+    ("Tools", "topic:f-droid archived:false fork:false stars:>={stars}", DEFAULT_MIN_STARS),
+    ("Tools", "topic:fdroid archived:false fork:false stars:>={stars}", DEFAULT_MIN_STARS),
+    ("Tools", "topic:mobile-app archived:false fork:false stars:>={stars}", DEFAULT_MIN_STARS),
 )
 
 
@@ -297,18 +303,24 @@ def discover_candidate_repos(
 
     # 1b. Broad global search: all Android repos with 10k+ stars, any category.
     if not client.rate_limited:
-        status, data = client.get_json(
-            f"{GITHUB_API}/search/repositories",
-            params={
-                "q": "topic:android archived:false fork:false stars:>=10000",
-                "sort": "stars",
-                "order": "desc",
-                "per_page": 100,
-            },
-        )
-        if status == 200 and isinstance(data, dict):
-            for item in data.get("items", []):
+        for page in range(1, 4):
+            status, data = client.get_json(
+                f"{GITHUB_API}/search/repositories",
+                params={
+                    "q": "topic:android archived:false fork:false stars:>=10000",
+                    "sort": "stars",
+                    "order": "desc",
+                    "per_page": 100,
+                    "page": page,
+                },
+            )
+            if status != 200 or not isinstance(data, dict):
+                break
+            items = data.get("items", [])
+            for item in items:
                 add_repo(item)
+            if len(items) < 100:
+                break
 
     # 2. Fresh rising mobile repos (created in last 90 days) so new hits also surface.
     now = dt.datetime.now(dt.timezone.utc)
@@ -435,7 +447,7 @@ def process_repository(
 
     stars = int(repo.get("stargazers_count", 0))
     category = classify_category(repo.get("description"), repo.get("topics") or [], repo.get("name"))
-    # Category-specific star floor (10k default; lower for niche Music/Art categories).
+    # Strict 10k+ star floor for every category (no niche exceptions).
     if stars < CATEGORY_MIN_STARS.get(category, DEFAULT_MIN_STARS):
         return None
 
