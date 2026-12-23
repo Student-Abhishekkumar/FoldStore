@@ -16,7 +16,7 @@ FoldStore is a native Kotlin + Jetpack Compose app in a premium **crimson red & 
 
 ## 📥 Get the APK
 
-Download the latest release from **GitHub Releases** (latest: **v1.5.0**):
+Download the latest release from **GitHub Releases** (latest: **v1.6.0**):
 
 [📥 Download `app-release.apk` →](https://github.com/Student-Abhishekkumar/FoldStore/releases/latest)
 
@@ -42,6 +42,7 @@ adb install app-release.apk
 | **Checksum-verified installs** | Every APK download is verified against its SHA-256 **before** Android's installer ever sees it. |
 | **Native installer, no detour** | Installs go straight into Android's `PackageInstaller` session — no browser hand-off. |
 | **Installed-aware** | FoldStore remembers each installed app's real package name, so **Installed**, **OPEN**, and **UPDATE** just work. |
+| **Update center** | A dedicated **Updates** tab with a live count badge lists every installed app whose catalog version is newer — plus an *"N app updates available"* banner with one-tap **Review**. |
 | **Self-updating** | In-app banner checks GitHub Releases and updates FoldStore itself, directly from the app. |
 | **Fresh hourly** | GitHub Actions rediscovers the catalog every hour and publishes it to GitHub Pages + raw GitHub. |
 
@@ -54,11 +55,13 @@ FoldStore is **mobile-first Material 3** — designed for a phone held in one ha
 - **Royal Ivory** (light) — warm ivory surfaces with deep crimson and antique gold
 - **Midnight Velvet** (dark) — espresso-black surfaces lit by luminous red and gold
 - **Trust colours** — verified = gold, trusted = crimson, fresh = bronze
-- **Bottom navigation** with four tabs and a short, human title:
+- **Bottom navigation** with five tabs and a short, human title:
   - **Discover** — *Top apps*
   - **Trusted** — *Trusted picks*
   - **New** — *New arrivals*
+  - **Updates** — *Updates available* (with a live count badge when newer APKs exist)
   - **Installed** — *Installed apps*
+- **Update alerts everywhere** — an *"N app updates available"* banner with **Review** appears above the grid, each card's button becomes **UPDATE**, and the detail sheet shows *Update available: vX → vY*. When everything is current, the Updates tab says **All up to date**.
 - **Search + category chips** for instant filtering
 - **App detail sheet** — tagline, stars, license, trust checks, GitHub link, and a clear primary action: **GET → UPDATE → OPEN**
 - **Self-update banner** — *"FoldStore vX.Y.Z available"* → **UPDATE**
@@ -209,7 +212,7 @@ CatalogRepository ──▶ CatalogLogic ──▶ StoreViewModel ──▶ Stor
 |---|---|---|
 | **Data** | `CatalogModels.kt` | Immutable `StoreApp`, `StoreAppUi`, `StoreTab`, `AppInstallState`, `SelfUpdateInfo` |
 | **Data** | `CatalogRepository.kt` | Fetch primary → fallback → cache; resolve installed state; check GitHub Releases for self-update |
-| **Logic** | `CatalogLogic.kt` | Pure functions: JSON parsing, version normalization/comparison, filtering, star formatting |
+| **Logic** | `CatalogLogic.kt` | Pure functions: JSON parsing, version normalization/comparison, filtering (including the Updates tab), update counting, star formatting |
 | **UI state** | `StoreViewModel.kt` | Single `StoreUiState` driven by `StateFlow`; actions for tab/category/search/install/open |
 | **UI** | `ui/screens/` | `StoreScreen` (bottom nav, list, banners) and `AppDetailSheet` |
 | **Theme** | `ui/theme/` | Material 3 colour scheme (Royal Ivory / Midnight Velvet), typography, trust-tier colours |
@@ -271,7 +274,29 @@ Once resolved, FoldStore checks the device's `PackageManager` for that package:
 
 Apps installed before the tracking existed are backfilled from their cached APK, and the Installed tab reflects the live device state.
 
-### 6 · In-app self-update
+### 6 · Update availability for catalog apps
+
+The engine refreshes every app's latest GitHub release hourly, so a catalog entry's `version` can move ahead of what is installed on the phone. Every catalog load (including `onResume` after installing or updating an app) runs the same comparison:
+
+```
+CatalogRepository.decorateWithInstallState()
+  resolvedPackageName + PackageManager installed versionName
+        │
+        ▼
+CatalogLogic.isUpdateAvailable(installedVersion, catalog.version)
+        │
+        ├── false → AppInstallState.INSTALLED         → OPEN
+        └── true  → AppInstallState.UPDATE_AVAILABLE  → UPDATE
+                                │
+                                ├─ Updates tab lists it (live badge count)
+                                ├─ catalog-wide banner: "N app updates available"
+                                ├─ card / detail button becomes UPDATE ("Update APK")
+                                └─ detail sheet: "Update available: vX → vY"
+```
+
+Tapping **UPDATE** runs the exact same checksum-verified install pipeline (download → SHA-256 verify → `PackageInstaller` session → native confirmation). When the user returns to FoldStore, the package manager reports the new version and the app flips to **OPEN**, disappearing from the Updates tab. `CatalogLogic.updateAvailableCount()` keeps the badge, banner, and empty-state logic pure and unit-tested.
+
+### 7 · In-app self-update
 
 On launch/resume (and force-checked on pull-to-refresh, throttled to once every 30 minutes), FoldStore queries GitHub Releases:
 

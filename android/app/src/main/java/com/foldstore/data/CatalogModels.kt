@@ -46,6 +46,7 @@ enum class StoreTab(val label: String) {
     DISCOVER("Discover"),
     TRUSTED("Trusted"),
     NEW("New"),
+    UPDATES("Updates"),
     INSTALLED("Installed"),
 }
 

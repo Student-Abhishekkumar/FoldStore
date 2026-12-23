@@ -169,6 +169,26 @@ fun AppDetailSheet(
 
             Spacer(modifier = Modifier.height(20.dp))
 
+            if (item.installState == AppInstallState.UPDATE_AVAILABLE) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)),
+                ) {
+                    Text(
+                        text = "Update available: ${
+                            item.installedVersion?.let { "v$it" } ?: "installed"
+                        } \u2192 ${app.version}",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                    )
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+            }
+
             if (progress != null) {
                 LinearProgressIndicator(
                     progress = { progress },

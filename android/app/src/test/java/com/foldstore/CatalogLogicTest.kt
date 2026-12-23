@@ -79,4 +79,39 @@ class CatalogLogicTest {
         assertEquals(listOf(verified), CatalogLogic.filterApps(list, StoreTab.INSTALLED, "All", ""))
         assertEquals(listOf(fresh), CatalogLogic.filterApps(list, StoreTab.DISCOVER, "Privacy", "snap"))
     }
+
+    @Test
+    fun updatesTabListsOnlyAppsWithNewerCatalogVersions() {
+        val base = StoreApp(
+            id = "a/one",
+            name = "FoldNotes",
+            developer = "alice",
+            category = "Tools",
+            iconUrl = "https://example.com/1.png",
+            githubUrl = "https://github.com/a/one",
+            version = "v2.0.0",
+            apkUrl = "https://example.com/1.apk",
+            stars = 12000,
+            trustScore = 88,
+            trustTier = "verified",
+        )
+        val installed = StoreAppUi(
+            app = base,
+            installState = AppInstallState.INSTALLED,
+            installedVersion = "2.0.0",
+            resolvedPackageName = "com.example.one",
+        )
+        val updatable = StoreAppUi(
+            app = base.copy(id = "b/two", name = "SnapVPN", version = "v3.0.0"),
+            installState = AppInstallState.UPDATE_AVAILABLE,
+            installedVersion = "2.9.0",
+            resolvedPackageName = "com.example.two",
+        )
+        val available = StoreAppUi(app = base.copy(id = "c/three", name = "Fresh App"))
+        val all = listOf(installed, updatable, available)
+
+        assertEquals(listOf(updatable), CatalogLogic.filterApps(all, StoreTab.UPDATES, "All", ""))
+        assertEquals(1, CatalogLogic.updateAvailableCount(all))
+        assertEquals(0, CatalogLogic.updateAvailableCount(listOf(installed, available)))
+    }
 }

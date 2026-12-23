@@ -76,6 +76,7 @@ object CatalogLogic {
                 StoreTab.DISCOVER -> true
                 StoreTab.TRUSTED -> app.trustTier == "verified" || app.trustScore >= 70
                 StoreTab.NEW -> app.trustTier == "fresh"
+                StoreTab.UPDATES -> item.installState == AppInstallState.UPDATE_AVAILABLE
                 StoreTab.INSTALLED -> item.installState != AppInstallState.NOT_INSTALLED
             }
             if (!tabMatch) return@filter false
@@ -92,6 +93,10 @@ object CatalogLogic {
                 .thenByDescending { it.app.trustScore }
         )
     }
+
+    /** Number of installed apps that have a newer catalog version ready to install. */
+    fun updateAvailableCount(items: List<StoreAppUi>): Int =
+        items.count { it.installState == AppInstallState.UPDATE_AVAILABLE }
 
     fun rankLabel(tier: String): String = when (tier) {
         "verified" -> "S-RANK"

@@ -32,7 +32,10 @@ import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material.icons.outlined.Verified
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -110,16 +113,25 @@ fun StoreScreen(
     val categoryCount = remember(state.allApps) {
         state.allApps.map { it.app.category }.distinct().size
     }
+    val updateCount = remember(state.allApps) {
+        CatalogLogic.updateAvailableCount(state.allApps)
+    }
 
     val sectionTitle = when {
         state.query.isNotBlank() -> "Search results"
         state.selectedTab == StoreTab.DISCOVER -> "Top apps"
         state.selectedTab == StoreTab.TRUSTED -> "Trusted picks"
         state.selectedTab == StoreTab.NEW -> "New arrivals"
+        state.selectedTab == StoreTab.UPDATES -> "Updates available"
         else -> "Installed apps"
     }
     val sectionSubtitle = when {
         state.isLoading || state.allApps.isEmpty() -> ""
+        state.selectedTab == StoreTab.UPDATES -> when (state.visibleApps.size) {
+            0 -> "All up to date"
+            1 -> "1 update ready"
+            else -> "${state.visibleApps.size} updates ready"
+        }
         state.visibleApps.size == state.allApps.size -> "Sorted by stars"
         else -> "${state.visibleApps.size} of ${state.allApps.size} apps"
     }
@@ -130,6 +142,7 @@ fun StoreScreen(
         bottomBar = {
             StoreBottomBar(
                 selectedTab = state.selectedTab,
+                updateCount = updateCount,
                 onSelectTab = onSelectTab,
             )
         },
@@ -168,6 +181,15 @@ fun StoreScreen(
                     categoryCount = categoryCount,
                     isLoading = state.isLoading,
                 )
+            }
+
+            if (updateCount > 0 && state.selectedTab != StoreTab.UPDATES) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    UpdatesAvailableBanner(
+                        count = updateCount,
+                        onReview = { onSelectTab(StoreTab.UPDATES) },
+                    )
+                }
             }
 
             item(span = { GridItemSpan(maxLineSpan) }) {
@@ -222,7 +244,10 @@ fun StoreScreen(
 
                 state.visibleApps.isEmpty() -> {
                     item(span = { GridItemSpan(maxLineSpan) }) {
-                        EmptyState(hasQuery = state.query.isNotBlank())
+                        EmptyState(
+                            hasQuery = state.query.isNotBlank(),
+                            isUpdatesTab = state.selectedTab == StoreTab.UPDATES,
+                        )
                     }
                 }
 
@@ -310,6 +335,7 @@ private fun StoreTopBar(
 @Composable
 private fun StoreBottomBar(
     selectedTab: StoreTab,
+    updateCount: Int,
     onSelectTab: (StoreTab) -> Unit,
 ) {
     NavigationBar(
@@ -322,17 +348,41 @@ private fun StoreBottomBar(
                 StoreTab.DISCOVER -> Icons.Outlined.Explore
                 StoreTab.TRUSTED -> Icons.Outlined.Verified
                 StoreTab.NEW -> Icons.Outlined.NewReleases
+                StoreTab.UPDATES -> Icons.Outlined.Update
                 StoreTab.INSTALLED -> Icons.Outlined.Apps
             }
             NavigationBarItem(
                 selected = selected,
                 onClick = { onSelectTab(tab) },
                 icon = {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = tab.label,
-                        modifier = Modifier.size(22.dp),
-                    )
+                    if (tab == StoreTab.UPDATES && updateCount > 0) {
+                        BadgedBox(
+                            badge = {
+                                Badge(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                                ) {
+                                    Text(
+                                        text = if (updateCount > 99) "99+" else updateCount.toString(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                }
+                            },
+                        ) {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = tab.label,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                    } else {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = tab.label,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
                 },
                 label = {
                     Text(
@@ -422,6 +472,58 @@ private fun SelfUpdateBanner(
                 ) {
                     Text("Later", style = MaterialTheme.typography.labelSmall)
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun UpdatesAvailableBanner(
+    count: Int,
+    onReview: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.32f)),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Update,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.size(22.dp),
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = if (count == 1) "1 app update available" else "$count app updates available",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = "Newer APK versions are ready in the catalog",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Button(
+                onClick = onReview,
+                modifier = Modifier.height(36.dp),
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+            ) {
+                Text(
+                    text = "Review",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                )
             }
         }
     }
@@ -697,7 +799,10 @@ private fun ErrorState(
 }
 
 @Composable
-private fun EmptyState(hasQuery: Boolean) {
+private fun EmptyState(
+    hasQuery: Boolean,
+    isUpdatesTab: Boolean = false,
+) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -711,14 +816,22 @@ private fun EmptyState(hasQuery: Boolean) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = if (hasQuery) "No apps match this filter." else "No apps in this category yet.",
+                text = when {
+                    hasQuery -> "No apps match this filter."
+                    isUpdatesTab -> "All installed apps are up to date."
+                    else -> "No apps in this category yet."
+                },
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Try another tab, category or search term.",
+                text = if (isUpdatesTab && !hasQuery) {
+                    "When a catalog app gets a newer release, its UPDATE button and this tab will light up."
+                } else {
+                    "Try another tab, category or search term."
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
