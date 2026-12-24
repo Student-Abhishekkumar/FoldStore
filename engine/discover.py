@@ -322,17 +322,40 @@ def discover_candidate_repos(
             if len(items) < 100:
                 break
 
-    # 2. Fresh rising mobile repos (created in last 90 days) so new hits also surface.
+    # 1c. Broad text search: repos that mention Android in name/description
+    # but carry no android topic (still strictly 10k+ stars).
+    if not client.rate_limited:
+        for page in range(1, 3):
+            status, data = client.get_json(
+                f"{GITHUB_API}/search/repositories",
+                params={
+                    "q": "android in:name,description archived:false fork:false stars:>=10000",
+                    "sort": "stars",
+                    "order": "desc",
+                    "per_page": 100,
+                    "page": page,
+                },
+            )
+            if status != 200 or not isinstance(data, dict):
+                break
+            items = data.get("items", [])
+            for item in items:
+                add_repo(item)
+            if len(items) < 100:
+                break
+
+    # 2. Rising repos created in the last year (10k floor still applies), so
+    # new hits that crossed the star threshold recently also surface quickly.
     now = dt.datetime.now(dt.timezone.utc)
-    since_90d = (now - dt.timedelta(days=90)).strftime("%Y-%m-%d")
+    since_365d = (now - dt.timedelta(days=365)).strftime("%Y-%m-%d")
     if not client.rate_limited:
         status, data = client.get_json(
             f"{GITHUB_API}/search/repositories",
             params={
-                "q": f"topic:android-app archived:false fork:false created:>{since_90d} stars:>=10000",
+                "q": f"topic:android-app archived:false fork:false created:>{since_365d} stars:>=10000",
                 "sort": "stars",
                 "order": "desc",
-                "per_page": 25,
+                "per_page": 50,
             },
         )
         if status == 200 and isinstance(data, dict):
@@ -428,6 +451,44 @@ def select_top_unique_per_category(
     return selected
 
 
+def _find_release_with_apk(
+    client: GitHubClient,
+    full_name: str,
+    latest_release: dict[str, Any] | None,
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None, list[dict[str, Any]]]:
+    """Return the newest release that actually ships an installable APK.
+
+    The latest release is checked first. Some projects publish a
+    source-only (or metadata-only) latest release while their previous
+    releases still ship APKs — without this fallback those apps silently
+    drop out of the catalog for one hourly run (e.g. Ente). Only called
+    when the latest release has no usable APK asset, so the extra API
+    call is rare.
+    """
+    if isinstance(latest_release, dict):
+        assets = latest_release.get("assets") or []
+        picked = pick_best_apk_asset(assets)
+        if picked:
+            return latest_release, picked, assets
+
+    status, releases = client.get_json(
+        f"{GITHUB_API}/repos/{full_name}/releases", params={"per_page": 10}
+    )
+    if status == 200 and isinstance(releases, list):
+        for rel in releases:
+            if not isinstance(rel, dict) or rel.get("draft"):
+                continue
+            if isinstance(latest_release, dict) and rel.get("id") == latest_release.get("id"):
+                continue
+            rel_assets = rel.get("assets") or []
+            picked = pick_best_apk_asset(rel_assets)
+            if picked:
+                return rel, picked, rel_assets
+
+    fallback_assets = (latest_release.get("assets") or []) if isinstance(latest_release, dict) else []
+    return latest_release, None, fallback_assets
+
+
 def process_repository(
     client: GitHubClient,
     repo: dict[str, Any],
@@ -458,23 +519,14 @@ def process_repository(
     default_branch = str(repo.get("default_branch", "main"))
 
     status, release = client.get_json(f"{GITHUB_API}/repos/{full_name}/releases/latest")
-    if status == 404:
-        r_status, releases = client.get_json(
-            f"{GITHUB_API}/repos/{full_name}/releases", params={"per_page": 3}
-        )
-        if r_status == 200 and isinstance(releases, list) and releases:
-            release = next((r for r in releases if not r.get("draft")), None)
-        else:
-            return None
-    elif status != 200 or not isinstance(release, dict):
+    if status not in (200, 404) or (status == 200 and not isinstance(release, dict)):
         return None
 
-    if not release:
-        return None
-
-    assets = release.get("assets") or []
-    apk_asset = pick_best_apk_asset(assets)
-    if not apk_asset:
+    # Newest release that actually ships an APK (latest may be source-only).
+    release, apk_asset, assets = _find_release_with_apk(
+        client, full_name, release if status == 200 else None
+    )
+    if not release or not apk_asset:
         return None
 
     if owner_login not in owner_age_cache:

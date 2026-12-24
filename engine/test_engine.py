@@ -259,3 +259,69 @@ def test_validate_catalog_accepts_good_and_catches_bad():
     }
     assert validate_catalog(good) == []
     assert validate_catalog(dict(good, count=2)) != []
+
+
+def test_process_repository_falls_back_to_older_release_with_apk():
+    """Latest release source-only must not drop the app (Ente-style regression)."""
+    from discover import process_repository
+
+    older = {
+        "id": 1,
+        "tag_name": "v1.0",
+        "published_at": "2026-11-01T00:00:00Z",
+        "body": "",
+        "prerelease": False,
+        "assets": [
+            {
+                "name": "app-release.apk",
+                "size": 10_000_000,
+                "browser_download_url": "https://github.com/org/photoapp/releases/download/v1.0/app-release.apk",
+            }
+        ],
+    }
+    latest = {
+        "id": 2,
+        "tag_name": "v2.0",
+        "published_at": "2026-12-20T00:00:00Z",
+        "body": "",
+        "prerelease": False,
+        "assets": [{"name": "source.zip", "size": 1000, "browser_download_url": "https://example.com/source.zip"}],
+    }
+
+    class FakeClient:
+        rate_limited = False
+
+        def get_json(self, url, params=None):
+            if url.endswith("/releases/latest"):
+                return 200, latest
+            if url.endswith("/releases"):
+                return 200, [latest, older]
+            if url.endswith("/users/orgtest"):
+                return 200, {"created_at": "2020-01-01T00:00:00Z"}
+            return 404, {}
+
+        def head_ok(self, url):
+            return True
+
+    repo = {
+        "full_name": "org/photoapp",
+        "name": "photoapp",
+        "description": "Encrypted photo backup app for Android",
+        "topics": ["android", "photos"],
+        "stargazers_count": 20000,
+        "owner": {"login": "orgtest", "avatar_url": "https://example.com/avatar.png"},
+        "html_url": "https://github.com/org/photoapp",
+        "default_branch": "main",
+        "license": {"spdx_id": "AGPL-3.0"},
+        "archived": False,
+        "fork": False,
+        "pushed_at": "2026-12-20T00:00:00Z",
+        "created_at": "2021-01-01T00:00:00Z",
+    }
+    entry = process_repository(
+        FakeClient(), repo, {}, {}, EnglishTranslator(enabled=False), dt.datetime.now(dt.timezone.utc)
+    )
+    assert entry is not None
+    assert entry["version"] == "v1.0"
+    assert entry["apk_url"].endswith("/v1.0/app-release.apk")
+    assert entry["stars"] >= 10000

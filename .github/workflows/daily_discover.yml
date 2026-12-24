@@ -3,6 +3,7 @@ name: Hourly GitHub App Discovery
 on:
   schedule:
     - cron: "0 * * * *" # Runs every hour (GitHub Actions cron)
+    - cron: "30 * * * *" # Half-hour backup slot: GitHub often delays/drops scheduled runs at peak load, so the catalog still refreshes within ~30 min instead of waiting for the next hour slot
   workflow_dispatch:    # Manual trigger from GitHub Actions UI
 
 permissions:
