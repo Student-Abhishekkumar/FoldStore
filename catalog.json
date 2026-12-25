@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T01:58:13Z",
+  "generated_at": "2026-12-25T02:42:53Z",
   "per_category": 100,
   "categories": [
     "All",
@@ -30,7 +30,7 @@
       "apk_size_mb": 128.6,
       "apk_sha256": "d47c3788ac04a44b7b6c66b79cabaa68f9f26a40f1792e37edab4718e84469d8",
       "license": "MIT",
-      "stars": 210978,
+      "stars": 211110,
       "trust_score": 68,
       "trust_tier": "trusted",
       "checks": {
@@ -57,7 +57,7 @@
       "apk_size_mb": 75.5,
       "apk_sha256": "29480c1083e07729482b9cc1f57e6305a1629b615767d3aa853e9d2ab58e7e12",
       "license": "AGPL-3.0",
-      "stars": 137431,
+      "stars": 137441,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -84,7 +84,7 @@
       "apk_size_mb": 70.6,
       "apk_sha256": "4ba64ab6b7251534f660dfff8b413414ab16d739ffe3460994c5a1a3c9840f0c",
       "license": "AGPL-3.0",
-      "stars": 123903,
+      "stars": 123913,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -111,7 +111,7 @@
       "apk_size_mb": 44.7,
       "apk_sha256": "9e392521bab55d38a893b506da66700a5712b874fea63182932ed0b8aa8ccf2d",
       "license": "Apache-2.0",
-      "stars": 106099,
+      "stars": 106105,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -138,7 +138,7 @@
       "apk_size_mb": 235.4,
       "apk_sha256": "a1a5e8d41d7aa0c895d56e8270b583f2cb3577c21487ce47869ed946e15d6062",
       "license": "AGPL-3.0",
-      "stars": 80874,
+      "stars": 80875,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -165,7 +165,7 @@
       "apk_size_mb": 279.4,
       "apk_sha256": "247c73755d1a64f140fee799ac086170dee08ac05acbdc6b3dfd4bf190bf97fd",
       "license": "AGPL-3.0",
-      "stars": 75472,
+      "stars": 75551,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -192,7 +192,7 @@
       "apk_size_mb": 47.6,
       "apk_sha256": "691d481b8d6737070501470db54590cee123d3730170466b35f1615f61a8d5ce",
       "license": "GPL-3.0",
-      "stars": 72913,
+      "stars": 72924,
       "trust_score": 60,
       "trust_tier": "trusted",
       "checks": {
@@ -219,7 +219,7 @@
       "apk_size_mb": 68.5,
       "apk_sha256": "561df11add49967981e4393db30344fea6ee76b72fca052db9a8114fb0ba9d7d",
       "license": "GPL-3.0",
-      "stars": 68430,
+      "stars": 68431,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -246,7 +246,7 @@
       "apk_size_mb": 33.5,
       "apk_sha256": null,
       "license": "Custom",
-      "stars": 67813,
+      "stars": 67815,
       "trust_score": 80,
       "trust_tier": "verified",
       "checks": {
@@ -273,7 +273,7 @@
       "apk_size_mb": 10.2,
       "apk_sha256": "89cefac0a318afa39fb3880c45c87b036c05bc1ebf02a7a715b7f8d7c26ac6e7",
       "license": "GPL-3.0",
-      "stars": 65068,
+      "stars": 65070,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -300,7 +300,7 @@
       "apk_size_mb": 125.5,
       "apk_sha256": "a67c69c290692f3b9fb6e97671e8b61d0b7e31c8acdaccfcc038f3f077149149",
       "license": "GPL-3.0",
-      "stars": 52170,
+      "stars": 52174,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -327,7 +327,7 @@
       "apk_size_mb": 90.4,
       "apk_sha256": "9ace4f361c24de373575a0982a6c54630b54e36000a8b8b9697dee1d0ba546f5",
       "license": "AGPL-3.0",
-      "stars": 51527,
+      "stars": 51528,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -354,7 +354,7 @@
       "apk_size_mb": 31.3,
       "apk_sha256": "45571c536883fb65bb9a95446b0cfc03ed481679c4231a5ae24bd2f301c28a1e",
       "license": "GPL-3.0",
-      "stars": 46914,
+      "stars": 46917,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -381,7 +381,7 @@
       "apk_size_mb": 4.3,
       "apk_sha256": "1f66ec8f832dafcb32f97c501aad964398a335862691752fa29a15fa91d724e2",
       "license": "GPL-3.0",
-      "stars": 46824,
+      "stars": 46826,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -401,7 +401,7 @@
       "developer": "logseq",
       "tagline": "A privacy-first, open-source platform for knowledge management and…",
       "category": "Privacy",
-      "icon_url": "https://avatars.githubusercontent.com/u/63385289?v=4",
+      "icon_url": "https://raw.githubusercontent.com/logseq/logseq/master/fastlane/metadata/android/en-US/images/icon.png",
       "github_url": "https://github.com/logseq/logseq",
       "version": "2.0.4",
       "apk_url": "https://github.com/logseq/logseq/releases/download/2.0.4/Logseq-android-2.0.4.apk",
@@ -462,7 +462,7 @@
       "apk_size_mb": 2.5,
       "apk_sha256": null,
       "license": "Apache-2.0",
-      "stars": 37732,
+      "stars": 37737,
       "trust_score": 84,
       "trust_tier": "verified",
       "checks": {
@@ -489,7 +489,7 @@
       "apk_size_mb": 33.9,
       "apk_sha256": "d488c752e1b44b04dcc0e557603ffbd45515840709aff853786da20e3b0342ff",
       "license": "MIT",
-      "stars": 37538,
+      "stars": 37539,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -543,7 +543,7 @@
       "apk_size_mb": 179.3,
       "apk_sha256": "860f0855a46b218eb5d4c2b940dc2a067ab49857dfa145a6210fc205e063c259",
       "license": "GPL-3.0",
-      "stars": 35391,
+      "stars": 35392,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -597,7 +597,7 @@
       "apk_size_mb": 28.7,
       "apk_sha256": "89cecbe06eacd2ff7d91e37152d6beeb52809f2ca38060b6515ed8b00d152412",
       "license": "AGPL-3.0",
-      "stars": 32023,
+      "stars": 32024,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -651,7 +651,7 @@
       "apk_size_mb": 13.0,
       "apk_sha256": "813e2e532b45cb6184a87908b9036e0984661f834a396cf7619d443f9b74db54",
       "license": "GPL-3.0",
-      "stars": 31388,
+      "stars": 31390,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -705,7 +705,7 @@
       "apk_size_mb": 26.9,
       "apk_sha256": "71e1b633b732685344bd2414f7973a120f04695c6f835c6dadab40aaa72c060b",
       "license": "Custom",
-      "stars": 30902,
+      "stars": 30904,
       "trust_score": 55,
       "trust_tier": "trusted",
       "checks": {
@@ -759,7 +759,7 @@
       "apk_size_mb": 34.4,
       "apk_sha256": "52017248d29c6e0ee8904643431c47dc06ebe69f988e384daee3f9ef90df8292",
       "license": "GPL-3.0",
-      "stars": 30459,
+      "stars": 30460,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -806,7 +806,7 @@
       "developer": "pppscn",
       "tagline": "SMS forwarder - monitor Android mobile phone text messages, incoming calls…",
       "category": "Social",
-      "icon_url": "https://raw.githubusercontent.com/pppscn/SmsForwarder/main/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+      "icon_url": "https://raw.githubusercontent.com/pppscn/SmsForwarder/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
       "github_url": "https://github.com/pppscn/SmsForwarder",
       "version": "v3.5.0",
       "apk_url": "https://github.com/pppscn/SmsForwarder/releases/download/v3.5.0/SmsF_3.5.0.260224_100055_universal_release.apk",
@@ -840,7 +840,7 @@
       "apk_size_mb": 94.9,
       "apk_sha256": "b5add76166b73b3e8effda67de5b3999674268d0385d4594633a153c70e82c30",
       "license": "AGPL-3.0",
-      "stars": 29284,
+      "stars": 29285,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -867,7 +867,7 @@
       "apk_size_mb": 339.5,
       "apk_sha256": "4d7bb36ce40279cbe78690e1a1bbb72bf7128fba50b5ede70af882b15cb9ce87",
       "license": "Custom",
-      "stars": 28837,
+      "stars": 28840,
       "trust_score": 55,
       "trust_tier": "trusted",
       "checks": {
@@ -894,7 +894,7 @@
       "apk_size_mb": 732.3,
       "apk_sha256": "55c9352f0afc75e8116df0d20b60fd27c53f7028e651d32cf3cff99a68891060",
       "license": "AGPL-3.0",
-      "stars": 27625,
+      "stars": 27630,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -921,7 +921,7 @@
       "apk_size_mb": 42.7,
       "apk_sha256": "98d859045d149f0d589942a32dcd465c6b1b9cc71347f050ef5c6e6decef3ac0",
       "license": "Apache-2.0",
-      "stars": 26729,
+      "stars": 26737,
       "trust_score": 85,
       "trust_tier": "verified",
       "checks": {
@@ -975,7 +975,7 @@
       "apk_size_mb": 119.3,
       "apk_sha256": "b38d59d04fa62956a90ce29edfc578c2a8f20651b15666d2529cbcc22f1314ea",
       "license": "GPL-3.0",
-      "stars": 25786,
+      "stars": 25787,
       "trust_score": 60,
       "trust_tier": "trusted",
       "checks": {
@@ -1056,7 +1056,7 @@
       "apk_size_mb": 32.8,
       "apk_sha256": "a4259bc2b4c105e925e3d7104efea77f07e68a714fd601baecfc511644be7e26",
       "license": "GPL-3.0",
-      "stars": 23035,
+      "stars": 23036,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1110,7 +1110,7 @@
       "apk_size_mb": 24.2,
       "apk_sha256": "50565b721390f28c1b4977de2ea5b7e8319098a0873f4c7392e037dc51e39e37",
       "license": "GPL-3.0",
-      "stars": 22596,
+      "stars": 22600,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -1130,14 +1130,14 @@
       "developer": "tiann",
       "tagline": "A Kernel based root solution for Android",
       "category": "System",
-      "icon_url": "https://avatars.githubusercontent.com/u/4233744?v=4",
+      "icon_url": "https://raw.githubusercontent.com/tiann/KernelSU/main/fastlane/metadata/android/en-US/images/icon.png",
       "github_url": "https://github.com/tiann/KernelSU",
       "version": "v3.3.2",
       "apk_url": "https://github.com/tiann/KernelSU/releases/download/v3.3.2/KernelSU_v3.3.2_32767-release.apk",
       "apk_size_mb": 14.2,
       "apk_sha256": "6ec8cf9be90b88328e9298702b43be42c1d12f8843c34dddf8de6bee38115790",
       "license": "GPL-3.0",
-      "stars": 22551,
+      "stars": 22552,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1164,7 +1164,7 @@
       "apk_size_mb": 89.1,
       "apk_sha256": "dd4e892ffd6e76acf97acad6c41ea0be0249ba4d0a7a27adee24715b94597e9b",
       "license": "Apache-2.0",
-      "stars": 21524,
+      "stars": 21523,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -1218,7 +1218,7 @@
       "apk_size_mb": 150.4,
       "apk_sha256": "5593adf02d807874fed7a734bdc90b9bbbdd85aae1f4403c38369f17799630dc",
       "license": "LGPL-2.1",
-      "stars": 20712,
+      "stars": 20711,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -1245,7 +1245,7 @@
       "apk_size_mb": 36.4,
       "apk_sha256": "3990d036f47aebf5391faa9812a79b5ca5a536f70c7f93c8b4c9f528ff3fada8",
       "license": "GPL-3.0",
-      "stars": 20668,
+      "stars": 20687,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -1299,7 +1299,7 @@
       "apk_size_mb": 4.2,
       "apk_sha256": "239c18ab3749f1fd8a1133b9396cb6b8afc43014659fcdbec484cbbd1dce74a4",
       "license": "MIT",
-      "stars": 19631,
+      "stars": 19635,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -1380,7 +1380,7 @@
       "apk_size_mb": 54.0,
       "apk_sha256": "cd308d0ee6e50528c6969d437b2034af8257c3df6b8e6bd289edc40591263429",
       "license": "GPL-3.0",
-      "stars": 17324,
+      "stars": 17325,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -1488,7 +1488,7 @@
       "apk_size_mb": 254.0,
       "apk_sha256": "140654161ac42873916836c18668b0429150cdea4d4dbc6aa70ba6b632a51646",
       "license": "Apache-2.0",
-      "stars": 16246,
+      "stars": 16247,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1596,7 +1596,7 @@
       "apk_size_mb": 3.1,
       "apk_sha256": "4828a2fc07bc091f84da16052d6a517c38c9a37989fcceeccbb37f5c167a0750",
       "license": "MIT",
-      "stars": 15380,
+      "stars": 15385,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -1677,7 +1677,7 @@
       "apk_size_mb": 57.0,
       "apk_sha256": "8702f06decb8689f981bc16bc0a9a94868885377753265f8c1530ee561b79c3f",
       "license": "GPL-3.0",
-      "stars": 15143,
+      "stars": 15141,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1704,7 +1704,7 @@
       "apk_size_mb": 19.4,
       "apk_sha256": "689a9183f13b02399780069f7268361594e2964cc28709ce958d45ea97e3baed",
       "license": "GPL-3.0",
-      "stars": 14961,
+      "stars": 14963,
       "trust_score": 68,
       "trust_tier": "trusted",
       "checks": {
@@ -1758,7 +1758,7 @@
       "apk_size_mb": 4.1,
       "apk_sha256": null,
       "license": "Custom",
-      "stars": 14304,
+      "stars": 14307,
       "trust_score": 70,
       "trust_tier": "trusted",
       "checks": {
@@ -1785,7 +1785,7 @@
       "apk_size_mb": 6.6,
       "apk_sha256": "fa091c91912c0d56ec3553394fac4158f9a9d178e93bcbb35419601d788cb528",
       "license": "GPL-3.0",
-      "stars": 13918,
+      "stars": 13919,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1805,14 +1805,14 @@
       "developer": "Notsfsssf",
       "tagline": "A third-party Pixiv flutter client that supports agent-free direct connection…",
       "category": "Tools",
-      "icon_url": "https://avatars.githubusercontent.com/u/16934707?v=4",
+      "icon_url": "https://raw.githubusercontent.com/Notsfsssf/pixez-flutter/master/fastlane/metadata/android/en-US/images/icon.png",
       "github_url": "https://github.com/Notsfsssf/pixez-flutter",
       "version": "0.9.115",
       "apk_url": "https://github.com/Notsfsssf/pixez-flutter/releases/download/0.9.115/app-arm64-v8a-release.apk",
       "apk_size_mb": 19.2,
       "apk_sha256": "52d75b3b22a7b33576d215e923a4bdfd383a1fea9035812e5e37f74074c7e9b2",
       "license": "GPL-3.0",
-      "stars": 13819,
+      "stars": 13820,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -2001,7 +2001,7 @@
       "apk_size_mb": 68.1,
       "apk_sha256": "ca536a6b67539fcc0c6c6e11a74035e9b0b983b195942748f1a573f401a7ac24",
       "license": "GPL-3.0",
-      "stars": 12211,
+      "stars": 12210,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -2028,7 +2028,7 @@
       "apk_size_mb": 158.3,
       "apk_sha256": "44639b69ce6d5435bd1390b821a6eb6668b3665b4cc328a444ca03e6e6a79a9f",
       "license": "Apache-2.0",
-      "stars": 12118,
+      "stars": 12122,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -2048,14 +2048,14 @@
       "developer": "Team-xManager",
       "tagline": "Ad-Free, New Features & Freedom",
       "category": "Tools",
-      "icon_url": "https://raw.githubusercontent.com/Team-xManager/xManager/main/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+      "icon_url": "https://raw.githubusercontent.com/Team-xManager/xManager/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
       "github_url": "https://github.com/Team-xManager/xManager",
       "version": "5.9",
       "apk_url": "https://github.com/Team-xManager/xManager/releases/download/5.9/xManager.apk",
       "apk_size_mb": 9.6,
       "apk_sha256": "15d39158448f02704c151cf0632486cf9b0eeb8e3ddabfd0250d0a5c3c10f0ae",
       "license": "GPL-3.0",
-      "stars": 12046,
+      "stars": 12045,
       "trust_score": 69,
       "trust_tier": "trusted",
       "checks": {
@@ -2109,7 +2109,7 @@
       "apk_size_mb": 208.1,
       "apk_sha256": "285982eae88fd180050e00dcb2bf3257d867238508fc991e88aa61c64c20da23",
       "license": "GPL-3.0",
-      "stars": 11802,
+      "stars": 11804,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -2237,7 +2237,7 @@
       "developer": "Shabinder",
       "tagline": "Kotlin Multiplatform Music Downloader, Supports Spotify / Gaana / Youtube…",
       "category": "Music",
-      "icon_url": "https://avatars.githubusercontent.com/u/44765050?v=4",
+      "icon_url": "https://raw.githubusercontent.com/Shabinder/SpotiFlyer/main/fastlane/metadata/android/en-US/images/icon.png",
       "github_url": "https://github.com/Shabinder/SpotiFlyer",
       "version": "v3.6.3",
       "apk_url": "https://github.com/Shabinder/SpotiFlyer/releases/download/v3.6.3/SpotiFlyer-3.6.3.apk",
@@ -2271,7 +2271,7 @@
       "apk_size_mb": 93.4,
       "apk_sha256": "6dbc90f569cb5f0a4ed6520ebe40e3d77ae314a0a79a2b40245a71efb45649f7",
       "license": "Apache-2.0",
-      "stars": 10850,
+      "stars": 10851,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -2298,7 +2298,7 @@
       "apk_size_mb": 55.1,
       "apk_sha256": "d5d7b35702892f0f2b93381ac818a57e6149e9d3920bd8a0ed493d156de21bce",
       "license": "GPL-3.0",
-      "stars": 10780,
+      "stars": 10782,
       "trust_score": 60,
       "trust_tier": "trusted",
       "checks": {
@@ -2325,7 +2325,7 @@
       "apk_size_mb": 192.5,
       "apk_sha256": "9c3d5f2e146d2f6ea83d364f4f578c75a09160905911daa867feccc12f610462",
       "license": "AGPL-3.0",
-      "stars": 10578,
+      "stars": 10577,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -2379,7 +2379,7 @@
       "apk_size_mb": 385.5,
       "apk_sha256": "a04d283464b72d5734af22bff77a025c2b56b5679a95cbe5d57b8c31b41c0cb0",
       "license": "Custom",
-      "stars": 10408,
+      "stars": 10409,
       "trust_score": 55,
       "trust_tier": "trusted",
       "checks": {
@@ -2433,7 +2433,7 @@
       "apk_size_mb": 27.0,
       "apk_sha256": "2540d6d9352acd8b04d6210140630a380abb1bc46ad4745c89ad97603dee3c40",
       "license": "Custom",
-      "stars": 10052,
+      "stars": 10054,
       "trust_score": 80,
       "trust_tier": "verified",
       "checks": {
