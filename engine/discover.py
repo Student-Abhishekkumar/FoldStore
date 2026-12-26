@@ -223,21 +223,28 @@ def _normalize_repo_url(url: str | None) -> str:
 
 
 def load_fdroid_lookup(skip: bool = False) -> dict[str, dict[str, str]]:
-    """Build a mapping of normalized github URL -> {package_name, icon_url, source}."""
+    """Map normalized github URL -> {package_name, icon_url, source, apk_url, ...}.
+
+    Also captures each app's newest F-Droid package (APK file name, SHA-256,
+    size, version) from the index ``packages`` table, so repos that ship no
+    GitHub release APK can still enter the catalog via their F-Droid APK
+    (the 10k+ star floor and all other filters still apply).
+    """
     if skip:
         return {}
     lookup: dict[str, dict[str, str]] = {}
     sources = (
-        ("f-droid", FDROID_INDEX_URL, "https://f-droid.org/repo/icons/"),
-        ("izzyondroid", IZZY_INDEX_URL, "https://apt.izzysoft.de/fdroid/repo/icons/"),
+        ("f-droid", FDROID_INDEX_URL, "https://f-droid.org/repo/icons/", "https://f-droid.org/repo/"),
+        ("izzyondroid", IZZY_INDEX_URL, "https://apt.izzysoft.de/fdroid/repo/icons/", "https://apt.izzysoft.de/fdroid/repo/"),
     )
-    for source_name, index_url, icon_base in sources:
+    for source_name, index_url, icon_base, apk_base in sources:
         try:
-            resp = requests.get(index_url, timeout=20, headers={"User-Agent": "FoldStore-Discovery/2.0"})
+            resp = requests.get(index_url, timeout=30, headers={"User-Agent": "FoldStore-Discovery/2.0"})
             if resp.status_code != 200:
                 print(f"[fdroid] Skipping {source_name} (HTTP {resp.status_code})", file=sys.stderr)
                 continue
             data = resp.json()
+            packages = data.get("packages") or {}
             for app in data.get("apps", []):
                 src = _normalize_repo_url(app.get("sourceCode"))
                 if "github.com/" not in src:
@@ -245,11 +252,29 @@ def load_fdroid_lookup(skip: bool = False) -> dict[str, dict[str, str]]:
                 icon_file = app.get("icon")
                 icon_url = f"{icon_base}{icon_file}" if icon_file else ""
                 if src not in lookup:
-                    lookup[src] = {
+                    entry: dict[str, str] = {
                         "package_name": str(app.get("packageName", "")),
                         "icon_url": icon_url,
                         "source": source_name,
                     }
+                    pkg_entries = packages.get(str(app.get("packageName", ""))) or []
+                    if pkg_entries:
+                        latest_pkg = max(
+                            pkg_entries, key=lambda p: int(p.get("versionCode") or 0)
+                        )
+                        apk_name = str(latest_pkg.get("apkName") or "")
+                        if apk_name:
+                            entry["apk_url"] = apk_base + apk_name
+                            entry["version"] = str(latest_pkg.get("versionName") or "")
+                            if str(latest_pkg.get("hashType") or "").lower() == "sha256":
+                                entry["apk_sha256"] = str(latest_pkg.get("hash") or "")
+                            try:
+                                entry["apk_size_mb"] = str(
+                                    round(int(latest_pkg.get("size") or 0) / (1024 * 1024), 1)
+                                )
+                            except (TypeError, ValueError):
+                                pass
+                    lookup[src] = entry
             print(f"[fdroid] Loaded {source_name} index ({len(lookup)} GitHub mappings)")
         except Exception as exc:
             print(f"[fdroid] Failed loading {source_name}: {exc}", file=sys.stderr)
@@ -330,6 +355,29 @@ def discover_candidate_repos(
                 f"{GITHUB_API}/search/repositories",
                 params={
                     "q": "android in:name,description archived:false fork:false stars:>=10000",
+                    "sort": "stars",
+                    "order": "desc",
+                    "per_page": 100,
+                    "page": page,
+                },
+            )
+            if status != 200 or not isinstance(data, dict):
+                break
+            items = data.get("items", [])
+            for item in items:
+                add_repo(item)
+            if len(items) < 100:
+                break
+
+    # 1d. Generic top-starred search (>=10k, no Android keywords): catches
+    # downloadable apps whose repo metadata never mentions Android.
+    # The APK-asset + library filters downstream keep this safe.
+    if not client.rate_limited:
+        for page in range(1, 6):
+            status, data = client.get_json(
+                f"{GITHUB_API}/search/repositories",
+                params={
+                    "q": "archived:false fork:false stars:>=10000",
                     "sort": "stars",
                     "order": "desc",
                     "per_page": 100,
@@ -523,9 +571,29 @@ def process_repository(
         return None
 
     # Newest release that actually ships an APK (latest may be source-only).
-    release, apk_asset, assets = _find_release_with_apk(
-        client, full_name, release if status == 200 else None
-    )
+    # Peek at the latest release first so F-Droid-listed repos with no
+    # GitHub APK don't waste a releases-list API call.
+    assets = (release.get("assets") or []) if isinstance(release, dict) else []
+    apk_asset = pick_best_apk_asset(assets)
+    if not apk_asset:
+        fdroid_pre = fdroid_lookup.get(_normalize_repo_url(github_url))
+        if fdroid_pre and fdroid_pre.get("apk_url"):
+            release = {
+                "tag_name": fdroid_pre.get("version") or "latest",
+                "published_at": "",
+                "body": "",
+                "prerelease": False,
+            }
+            try:
+                fdroid_size = int(round(float(fdroid_pre.get("apk_size_mb") or 0) * 1024 * 1024))
+            except (TypeError, ValueError):
+                fdroid_size = 0
+            apk_asset = {"browser_download_url": fdroid_pre["apk_url"], "size": fdroid_size}
+            assets = []
+        else:
+            release, apk_asset, assets = _find_release_with_apk(
+                client, full_name, release if status == 200 else None
+            )
     if not release or not apk_asset:
         return None
 
@@ -544,7 +612,9 @@ def process_repository(
     fdroid_entry = fdroid_lookup.get(_normalize_repo_url(github_url))
     fdroid_listed = fdroid_entry is not None
     release_body = str(release.get("body") or "")
-    sha256 = extract_sha256(apk_asset, release_body=release_body, asset_list=assets)
+    sha256 = extract_sha256(apk_asset, release_body=release_body, asset_list=assets) or str(
+        (fdroid_entry or {}).get("apk_sha256") or ""
+    )
     checksum_present = bool(sha256) or has_checksum_asset(assets)
 
     score, tier, checks = compute_trust_score(

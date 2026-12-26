@@ -325,3 +325,64 @@ def test_process_repository_falls_back_to_older_release_with_apk():
     assert entry["version"] == "v1.0"
     assert entry["apk_url"].endswith("/v1.0/app-release.apk")
     assert entry["stars"] >= 10000
+
+
+def test_process_repository_falls_back_to_fdroid_apk():
+    """Repos with no GitHub release APK can enter via their F-Droid APK (10k floor unchanged)."""
+    from discover import process_repository
+
+    class FakeClient:
+        rate_limited = False
+
+        def get_json(self, url, params=None):
+            if url.endswith("/releases/latest"):
+                return 200, {
+                    "id": 9,
+                    "tag_name": "v9",
+                    "published_at": "2026-12-20T00:00:00Z",
+                    "body": "",
+                    "prerelease": False,
+                    "assets": [],
+                }
+            if url.endswith("/users/orgtest"):
+                return 200, {"created_at": "2020-01-01T00:00:00Z"}
+            return 404, {}
+
+        def head_ok(self, url):
+            return True
+
+    repo = {
+        "full_name": "org/notesapp",
+        "name": "notesapp",
+        "description": "Open-source notes app with sync for Android",
+        "topics": ["android", "notes"],
+        "stargazers_count": 50000,
+        "owner": {"login": "orgtest", "avatar_url": "https://example.com/avatar.png"},
+        "html_url": "https://github.com/org/notesapp",
+        "default_branch": "main",
+        "license": {"spdx_id": "AGPL-3.0"},
+        "archived": False,
+        "fork": False,
+        "pushed_at": "2026-12-20T00:00:00Z",
+        "created_at": "2021-01-01T00:00:00Z",
+    }
+    fdroid_lookup = {
+        "https://github.com/org/notesapp": {
+            "package_name": "org.notesapp",
+            "icon_url": "",
+            "source": "f-droid",
+            "apk_url": "https://f-droid.org/repo/org.notesapp_123.apk",
+            "apk_sha256": "a" * 64,
+            "apk_size_mb": "42.5",
+            "version": "3.7.14",
+        }
+    }
+    entry = process_repository(
+        FakeClient(), repo, fdroid_lookup, {}, EnglishTranslator(enabled=False), dt.datetime.now(dt.timezone.utc)
+    )
+    assert entry is not None
+    assert entry["apk_url"] == "https://f-droid.org/repo/org.notesapp_123.apk"
+    assert entry["apk_sha256"] == "a" * 64
+    assert entry["version"] == "3.7.14"
+    assert entry["package_name"] == "org.notesapp"
+    assert entry["stars"] >= 10000
