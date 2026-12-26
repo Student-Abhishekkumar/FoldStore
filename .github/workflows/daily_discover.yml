@@ -57,6 +57,24 @@ jobs:
             echo "Catalog unchanged; nothing to commit."
           else
             git commit -m "chore: refresh catalog [skip ci]"
+            # The remote can move while discovery runs (manual pushes also
+            # land here, and bot runs are frequent). On rejection, rebase
+            # this run's catalog commit onto the latest main and retry
+            # instead of failing the whole workflow.
+            for attempt in 1 2 3; do
+              if git push origin HEAD:main; then
+                break
+              fi
+              echo "Push rejected on attempt ${attempt}; fetching latest main and rebasing..."
+              git fetch origin main
+              if ! git rebase origin/main; then
+                # Only catalog.json can conflict (this commit touches nothing
+                # else); keep this run's freshly generated catalog.
+                git checkout --theirs catalog.json
+                git add catalog.json
+                GIT_EDITOR=true git rebase --continue
+              fi
+            done
             git push origin HEAD:main
           fi
 
