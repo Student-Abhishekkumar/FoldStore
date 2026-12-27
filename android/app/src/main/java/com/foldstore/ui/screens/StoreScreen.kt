@@ -46,6 +46,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -78,6 +79,7 @@ import com.foldstore.data.StoreAppUi
 import com.foldstore.data.StoreTab
 import com.foldstore.ui.StoreUiState
 import com.foldstore.ui.theme.AnimeCard
+import com.foldstore.ui.theme.categoryColor
 import com.foldstore.ui.theme.starBadgeColor
 import com.foldstore.ui.theme.trustTierColor
 
@@ -117,6 +119,9 @@ fun StoreScreen(
     }
     val updateCount = remember(state.allApps) {
         CatalogLogic.updateAvailableCount(state.allApps)
+    }
+    val featuredApp = remember(state.allApps) {
+        state.allApps.maxByOrNull { it.app.stars }
     }
 
     val sectionTitle = when {
@@ -180,13 +185,21 @@ fun StoreScreen(
                 }
             }
 
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                HeroCard(
-                    appCount = appCount,
-                    verifiedCount = verifiedCount,
-                    categoryCount = categoryCount,
-                    isLoading = state.isLoading,
-                )
+            if (
+                state.selectedTab == StoreTab.DISCOVER &&
+                state.query.isBlank() &&
+                !state.isLoading
+            ) {
+                featuredApp?.let { feat ->
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        FeaturedCard(
+                            item = feat,
+                            progress = state.downloadProgress[feat.app.id],
+                            onCardClick = { onOpenDetail(feat) },
+                            onActionClick = { onPrimaryAction(feat) },
+                        )
+                    }
+                }
             }
 
             if (updateCount > 0 && state.selectedTab != StoreTab.UPDATES) {
@@ -261,6 +274,12 @@ fun StoreScreen(
                     title = sectionTitle,
                     subtitle = sectionSubtitle,
                 )
+            }
+
+            if (state.query.isNotBlank() && !state.isLoading && state.visibleApps.isNotEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    AiSummaryCard(query = state.query, count = state.visibleApps.size)
+                }
             }
 
             when {
@@ -385,10 +404,18 @@ private fun StoreBottomBar(
     updateCount: Int,
     onSelectTab: (StoreTab) -> Unit,
 ) {
-    NavigationBar(
-        containerColor = MaterialTheme.colorScheme.surface,
-        tonalElevation = 0.dp,
-    ) {
+    Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface),
+            shadowElevation = 6.dp,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            NavigationBar(
+                containerColor = Color.Transparent,
+                tonalElevation = 0.dp,
+            ) {
         StoreTab.entries.forEach { tab ->
             val selected = tab == selectedTab
             val icon = when (tab) {
@@ -449,6 +476,8 @@ private fun StoreBottomBar(
                 ),
             )
         }
+        }
+    }
     }
 }
 
@@ -685,6 +714,189 @@ private fun HeroStat(
 }
 
 @Composable
+private fun FeaturedCard(
+    item: StoreAppUi,
+    progress: Float?,
+    onCardClick: () -> Unit,
+    onActionClick: () -> Unit,
+) {
+    val app = item.app
+    Surface(
+        onClick = onCardClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.primary,
+        border = BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface),
+        shadowElevation = 6.dp,
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = Color.White,
+            ) {
+                Text(
+                    text = "★ FEATURED PICK",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 1.sp,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AsyncImage(
+                    model = app.iconUrl,
+                    contentDescription = app.name,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(RoundedCornerShape(17.dp))
+                        .background(Color.White)
+                        .border(2.dp, MaterialTheme.colorScheme.onSurface, RoundedCornerShape(17.dp)),
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = app.name,
+                        style = MaterialTheme.typography.headlineSmall.copy(fontSize = 22.sp),
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = app.tagline.ifBlank { "Open-source Android app on GitHub." },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFFFFE1E8),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = Color.White.copy(alpha = 0.16f),
+                    border = BorderStroke(1.5.dp, Color.White),
+                ) {
+                    Text(
+                        text = app.category,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
+                if (app.starsPerDay > 0) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = Color(0xFFDCFCE7),
+                        border = BorderStroke(1.5.dp, Color.White),
+                    ) {
+                        Text(
+                            text = "▲ +${CatalogLogic.formatVelocity(app.starsPerDay)} this week",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF166534),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(14.dp))
+            if (progress != null) {
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                    color = Color.White,
+                    trackColor = Color.White.copy(alpha = 0.3f),
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Downloading… ${(progress * 100).toInt()}%",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White.copy(alpha = 0.88f),
+                )
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val label = when (item.installState) {
+                        AppInstallState.NOT_INSTALLED -> "Install"
+                        AppInstallState.UPDATE_AVAILABLE -> "Update"
+                        AppInstallState.INSTALLED -> "Open"
+                    }
+                    Button(
+                        onClick = onActionClick,
+                        modifier = Modifier.height(48.dp),
+                        shape = RoundedCornerShape(50),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.White,
+                            contentColor = MaterialTheme.colorScheme.primary,
+                        ),
+                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 0.dp),
+                    ) {
+                        Text(text = label, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                    }
+                    OutlinedButton(
+                        onClick = onCardClick,
+                        modifier = Modifier.height(48.dp),
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(2.dp, Color.White),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = Color.Transparent,
+                            contentColor = Color.White,
+                        ),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
+                    ) {
+                        Text(text = "Details", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                    Spacer(modifier = Modifier.weight(1f))
+                    Text(
+                        text = "${if (app.apkSizeMb % 1.0 == 0.0) app.apkSizeMb.toInt().toString() else app.apkSizeMb.toString()} MB · ${app.version}",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White.copy(alpha = 0.85f),
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AiSummaryCard(query: String, count: Int) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.inverseSurface,
+        border = BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface),
+        shadowElevation = 6.dp,
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Surface(shape = RoundedCornerShape(50), color = Color(0xFFEC4899)) {
+                Text(
+                    text = "✦ AI UNDERSTANDS INTENT",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 1.sp,
+                    color = Color.White,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                )
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = "\"$query\" — showing $count ${if (count == 1) "match" else "matches"} ranked by meaning, not just keywords.",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.inverseOnSurface,
+            )
+        }
+    }
+}
+
+@Composable
 private fun SearchField(
     query: String,
     onQueryChange: (String) -> Unit,
@@ -696,7 +908,7 @@ private fun SearchField(
         singleLine = true,
         placeholder = {
             Text(
-                text = "Search apps or categories",
+                text = "Search apps or describe it",
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
@@ -716,6 +928,20 @@ private fun SearchField(
                         modifier = Modifier.size(20.dp),
                     )
                 }
+            } else {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = Color(0xFFEC4899),
+                    modifier = Modifier.padding(end = 8.dp),
+                ) {
+                    Text(
+                        text = "✦ AI",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color.White,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    )
+                }
             }
         },
         shape = RoundedCornerShape(50),
@@ -723,8 +949,8 @@ private fun SearchField(
         colors = OutlinedTextFieldDefaults.colors(
             unfocusedContainerColor = MaterialTheme.colorScheme.surface,
             focusedContainerColor = MaterialTheme.colorScheme.surface,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            unfocusedBorderColor = MaterialTheme.colorScheme.onSurface,
+            focusedBorderColor = MaterialTheme.colorScheme.onSurface,
             cursorColor = MaterialTheme.colorScheme.primary,
         ),
     )
@@ -746,18 +972,15 @@ private fun CategoryPills(
                 onClick = { onSelectCategory(cat) },
                 shape = RoundedCornerShape(50),
                 color = if (selected) {
-                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f)
+                    MaterialTheme.colorScheme.primary
                 } else {
                     MaterialTheme.colorScheme.surface
                 },
                 border = BorderStroke(
-                    1.dp,
-                    if (selected) {
-                        MaterialTheme.colorScheme.secondary.copy(alpha = 0.32f)
-                    } else {
-                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.8f)
-                    },
+                    2.dp,
+                    MaterialTheme.colorScheme.onSurface,
                 ),
+                shadowElevation = if (selected) 3.dp else 1.dp,
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
@@ -768,7 +991,7 @@ private fun CategoryPills(
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                         color = if (selected) {
-                            MaterialTheme.colorScheme.onSurface
+                            MaterialTheme.colorScheme.onPrimary
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
@@ -779,7 +1002,7 @@ private fun CategoryPills(
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = if (selected) {
-                            MaterialTheme.colorScheme.secondary
+                            MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                         },
@@ -802,25 +1025,22 @@ private fun SortPills(
                 onClick = { onSelectSortMode(mode) },
                 shape = RoundedCornerShape(50),
                 color = if (selected) {
-                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f)
+                    MaterialTheme.colorScheme.primary
                 } else {
                     MaterialTheme.colorScheme.surface
                 },
                 border = BorderStroke(
-                    1.dp,
-                    if (selected) {
-                        MaterialTheme.colorScheme.secondary.copy(alpha = 0.32f)
-                    } else {
-                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.8f)
-                    },
+                    2.dp,
+                    MaterialTheme.colorScheme.onSurface,
                 ),
+                shadowElevation = if (selected) 3.dp else 1.dp,
             ) {
                 Text(
                     text = mode.label,
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     color = if (selected) {
-                        MaterialTheme.colorScheme.onSurface
+                        MaterialTheme.colorScheme.onPrimary
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },
@@ -947,22 +1167,29 @@ private fun AppGridCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(bottomStart = 99.dp, bottomEnd = 99.dp))
+                    .background(categoryColor(app.category))
+            )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AsyncImage(
                     model = app.iconUrl,
                     contentDescription = app.name,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(42.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .size(46.dp)
+                        .clip(RoundedCornerShape(14.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .border(
-                            1.dp,
-                            MaterialTheme.colorScheme.outlineVariant,
-                            RoundedCornerShape(12.dp),
+                            2.dp,
+                            MaterialTheme.colorScheme.onSurface,
+                            RoundedCornerShape(14.dp),
                         ),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -1010,6 +1237,23 @@ private fun AppGridCard(
                 )
             }
 
+            if (app.starsPerDay > 0) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = Color(0xFFDCFCE7),
+                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.onSurface),
+                ) {
+                    Text(
+                        text = "▲ +${CatalogLogic.formatVelocity(app.starsPerDay)}",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color(0xFF166534),
+                        maxLines = 1,
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                    )
+                }
+            }
+
             if (progress != null) {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     LinearProgressIndicator(
@@ -1041,8 +1285,9 @@ private fun AppGridCard(
                         modifier = Modifier
                             .weight(1f)
                             .height(34.dp),
-                        shape = RoundedCornerShape(11.dp),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -1058,10 +1303,10 @@ private fun AppGridCard(
 
                     Surface(
                         onClick = onGitHubClick,
-                        modifier = Modifier.size(34.dp),
-                        shape = RoundedCornerShape(11.dp),
+                        modifier = Modifier.size(40.dp),
+                        shape = RoundedCornerShape(50),
                         color = MaterialTheme.colorScheme.surfaceVariant,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        border = BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface),
                     ) {
                         Box(
                             modifier = Modifier.fillMaxSize(),

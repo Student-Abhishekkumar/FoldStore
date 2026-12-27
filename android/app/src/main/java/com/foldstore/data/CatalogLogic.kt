@@ -16,13 +16,18 @@ object CatalogLogic {
     /**
      * Format GitHub star count compactly (e.g., 24795 -> "24.8k", 950 -> "950").
      */
-    fun formatStars(stars: Int): String = when {
-        stars >= 1_000_000 -> String.format("%.1fM", stars / 1_000_000.0).removeSuffix(".0M") + if (stars % 1_000_000 == 0) "M" else ""
+    fun formatStars(stars: Int): String = when {        stars >= 1_000_000 -> String.format("%.1fM", stars / 1_000_000.0).removeSuffix(".0M") + if (stars % 1_000_000 == 0) "M" else ""
         stars >= 1_000 -> {
             val k = stars / 1_000.0
             if (k >= 100) "${k.toInt()}k" else String.format("%.1fk", k).replace(".0k", "k")
         }
         else -> stars.toString()
+    }
+
+    /** Star velocity for badges, e.g. 412.0 -> "412/day", 1911.0 -> "1.9k/day". */
+    fun formatVelocity(perDay: Double): String = when {
+        perDay >= 1000 -> String.format("%.1fk/day", perDay / 1000.0).replace(".0k/day", "k/day")
+        else -> "${perDay.toInt()}/day"
     }
 
     // First dotted numeric version in a tag, allowing a leading "v" or a non-alphanumeric

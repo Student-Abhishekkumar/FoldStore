@@ -4,19 +4,24 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /**
- * Soft elevated card:
- * - Rounded 20dp surface with a hairline border
- * - Gentle shadow instead of the old hard cel-shaded offset layer
- * - Rank accent tinted subtly into the border (no corner ribbon)
+ * Bold Pop chunky card:
+ * - Rounded 20dp surface with a 2dp ink border (light) / hairline (dark)
+ * - Hard offset shadow drawn behind (solid ink rect shifted 4dp) — the
+ *   neo-brutalist depth cue from the approved Bold Pop preview, 1:1 in
+ *   Compose via drawBehind (no blur/glow shaders involved)
  */
 @Composable
 fun AnimeCard(
@@ -28,19 +33,31 @@ fun AnimeCard(
     val dark = isSystemInDarkTheme()
     val shape = RoundedCornerShape(20.dp)
     val borderColor = if (dark) {
-        accentColor.copy(alpha = 0.26f)
+        accentColor.copy(alpha = 0.35f)
     } else {
-        accentColor.copy(alpha = 0.18f)
+        Color(0xFF1D1235)
     }
+    val hardShadowColor = if (dark) Color.Black.copy(alpha = 0.55f) else Color(0xFF1D1235)
 
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = shape,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, borderColor),
-        shadowElevation = if (dark) 2.dp else 4.dp,
+    Box(
+        modifier = modifier.drawBehind {
+            drawRoundRect(
+                color = hardShadowColor,
+                topLeft = Offset(4.dp.toPx(), 4.dp.toPx()),
+                size = size,
+                cornerRadius = CornerRadius(20.dp.toPx(), 20.dp.toPx()),
+            )
+        }
     ) {
-        Box(content = content)
+        Surface(
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth(),
+            shape = shape,
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(if (dark) 1.dp else 2.dp, borderColor),
+            shadowElevation = if (dark) 2.dp else 0.dp,
+        ) {
+            Box(content = content)
+        }
     }
 }

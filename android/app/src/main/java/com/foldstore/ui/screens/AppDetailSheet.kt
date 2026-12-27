@@ -42,6 +42,8 @@ import coil.compose.AsyncImage
 import com.foldstore.data.AppInstallState
 import com.foldstore.data.CatalogLogic
 import com.foldstore.data.StoreAppUi
+import com.foldstore.ui.theme.categoryColor
+import com.foldstore.ui.theme.categoryContainerColor
 import com.foldstore.ui.theme.starBadgeColor
 import com.foldstore.ui.theme.trustTierColor
 
@@ -64,14 +66,14 @@ fun AppDetailSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 24.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AsyncImage(
@@ -79,13 +81,13 @@ fun AppDetailSheet(
                     contentDescription = app.name,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(64.dp)
-                        .clip(RoundedCornerShape(19.dp))
+                        .size(62.dp)
+                        .clip(RoundedCornerShape(17.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .border(
-                            1.dp,
-                            MaterialTheme.colorScheme.outlineVariant,
-                            RoundedCornerShape(19.dp),
+                            2.dp,
+                            MaterialTheme.colorScheme.onSurface,
+                            RoundedCornerShape(17.dp),
                         ),
                 )
                 Spacer(modifier = Modifier.width(14.dp))
@@ -106,6 +108,23 @@ fun AppDetailSheet(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    if (app.starsPerDay > 0) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = Color(0xFFDCFCE7),
+                            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.onSurface),
+                        ) {
+                            Text(
+                                text = "▲ +${CatalogLogic.formatVelocity(app.starsPerDay)}",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color(0xFF166534),
+                                maxLines = 1,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            )
+                        }
+                    }
                 }
             }
 
@@ -144,10 +163,25 @@ fun AppDetailSheet(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                color = Color(0xFFDCFCE7),
+                border = BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface),
             ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text(
+                        text = "WHY YOU CAN TRUST THIS",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 1.sp,
+                        color = Color(0xFF15803D),
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
                 if (app.checks.ossLicense) {
                     CheckPill(text = "✓ ${app.license} license", highlight = success)
                 } else {
@@ -164,6 +198,34 @@ fun AppDetailSheet(
                 }
                 if (app.checks.apkRelease) {
                     CheckPill(text = "✓ APK release", highlight = success)
+                }
+                    }
+                }
+            }
+
+            if (app.keywords.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(12.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    app.keywords.take(8).forEach { keyword ->
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = categoryContainerColor(app.category),
+                            border = BorderStroke(1.5.dp, categoryColor(app.category)),
+                        ) {
+                            Text(
+                                text = keyword,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            )
+                        }
+                    }
                 }
             }
 
@@ -217,9 +279,9 @@ fun AppDetailSheet(
                         onClick = onInstallClick,
                         modifier = Modifier
                             .weight(1f)
-                            .height(50.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                            .height(56.dp),
+                        shape = RoundedCornerShape(50),
+                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 0.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -236,14 +298,14 @@ fun AppDetailSheet(
                         onClick = onGitHubClick,
                         modifier = Modifier
                             .weight(1f)
-                            .height(50.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                            .height(56.dp),
+                        shape = RoundedCornerShape(50),
+                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 0.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             contentColor = MaterialTheme.colorScheme.onSurface,
                         ),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        border = BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface),
                     ) {
                         Text(
                             text = "GitHub ↗",
@@ -276,9 +338,9 @@ private fun StatTile(
 ) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
+            .border(2.dp, MaterialTheme.colorScheme.onSurface, RoundedCornerShape(20.dp))
             .padding(horizontal = 6.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -308,18 +370,20 @@ private fun CheckPill(
 ) {
     Surface(
         shape = RoundedCornerShape(50),
-        color = highlight?.copy(alpha = 0.10f) ?: MaterialTheme.colorScheme.surfaceVariant,
+        color = Color.White,
         border = BorderStroke(
-            1.dp,
-            highlight?.copy(alpha = 0.28f) ?: MaterialTheme.colorScheme.outlineVariant,
+            1.5.dp,
+            MaterialTheme.colorScheme.onSurface,
         ),
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = highlight ?: MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
         )
     }
 }
