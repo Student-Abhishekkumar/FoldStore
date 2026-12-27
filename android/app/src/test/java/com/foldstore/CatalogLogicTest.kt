@@ -114,4 +114,86 @@ class CatalogLogicTest {
         assertEquals(1, CatalogLogic.updateAvailableCount(all))
         assertEquals(0, CatalogLogic.updateAvailableCount(listOf(installed, available)))
     }
+
+    private fun testApp(
+        id: String,
+        name: String,
+        category: String,
+        stars: Int,
+        trustScore: Int = 50,
+        trustTier: String = "trusted",
+        tagline: String = "",
+        keywords: List<String> = emptyList(),
+        starsPerDay: Double = 0.0,
+        isNew: Boolean = false,
+        state: AppInstallState = AppInstallState.NOT_INSTALLED,
+    ): StoreAppUi = StoreAppUi(
+        app = StoreApp(
+            id = id,
+            name = name,
+            developer = "dev",
+            tagline = tagline,
+            category = category,
+            iconUrl = "https://example.com/icon.png",
+            githubUrl = "https://github.com/$id",
+            version = "v1.0.0",
+            apkUrl = "https://example.com/app.apk",
+            stars = stars,
+            trustScore = trustScore,
+            trustTier = trustTier,
+            keywords = keywords,
+            starsPerDay = starsPerDay,
+            isNew = isNew,
+        ),
+        installState = state,
+    )
+
+    @Test
+    fun semanticSearchMatchesSynonymsAndKeywords() {
+        val music = testApp("a/music", "TuneWave", "Music", 20000, tagline = "Stream audio songs", keywords = listOf("playlist"))
+        val notes = testApp("b/notes", "MemoPad", "Productivity", 30000, tagline = "Capture ideas")
+        val list = listOf(notes, music)
+
+        // Hinglish query term expands to the music vocabulary.
+        val gaane = CatalogLogic.filterApps(list, StoreTab.DISCOVER, "All", "gaane")
+        assertEquals(listOf(music), gaane)
+
+        // Keyword-field terms are searchable too.
+        val playlist = CatalogLogic.filterApps(list, StoreTab.DISCOVER, "All", "playlist")
+        assertEquals(listOf(music), playlist)
+    }
+
+    @Test
+    fun trendingAndSafestSortModes() {
+        val big = testApp("a/big", "BigApp", "Tools", 100000, trustScore = 60, starsPerDay = 1.0)
+        val rising = testApp("b/rising", "RisingApp", "Tools", 11000, trustScore = 95, starsPerDay = 400.0)
+        val list = listOf(big, rising)
+
+        assertEquals(listOf(big, rising), CatalogLogic.filterApps(list, StoreTab.DISCOVER, "All", "", SortMode.TOP_STARS))
+        assertEquals(listOf(rising, big), CatalogLogic.filterApps(list, StoreTab.DISCOVER, "All", "", SortMode.TRENDING))
+        assertEquals(listOf(rising, big), CatalogLogic.filterApps(list, StoreTab.DISCOVER, "All", "", SortMode.SAFEST))
+    }
+
+    @Test
+    fun recommendationsPreferInstalledCategories() {
+        val installedMusic = testApp("a/installed", "OldTune", "Music", 20000, state = AppInstallState.INSTALLED)
+        val musicPick = testApp("b/music2", "NewTune", "Music", 12000, trustScore = 80)
+        val toolsPick = testApp("c/tools", "HandyTool", "Tools", 90000, trustScore = 100)
+        val list = listOf(installedMusic, toolsPick, musicPick)
+
+        val recs = CatalogLogic.recommendations(list)
+        assertEquals(listOf(musicPick, toolsPick), recs)
+        // Nothing installed yet -> no personalised row.
+        assertEquals(emptyList<StoreAppUi>(), CatalogLogic.recommendations(listOf(musicPick, toolsPick)))
+    }
+
+    @Test
+    fun newTabIncludesCatalogNewApps() {
+        val freshByCatalog = testApp("a/new", "JustLanded", "Tools", 15000, trustTier = "verified", isNew = true)
+        val old = testApp("b/old", "Oldfaithful", "Tools", 15000, trustTier = "verified")
+        assertEquals(
+            listOf(freshByCatalog),
+            CatalogLogic.filterApps(listOf(old, freshByCatalog), StoreTab.NEW, "All", ""),
+        )
+    }
 }

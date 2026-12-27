@@ -12,6 +12,7 @@ import com.foldstore.data.AppInstallState
 import com.foldstore.data.CatalogLogic
 import com.foldstore.data.CatalogRepository
 import com.foldstore.data.SelfUpdateInfo
+import com.foldstore.data.SortMode
 import com.foldstore.data.StoreApp
 import com.foldstore.data.StoreAppUi
 import com.foldstore.data.StoreTab
@@ -31,6 +32,8 @@ data class StoreUiState(
     val categories: List<String> = listOf("All"),
     val selectedTab: StoreTab = StoreTab.DISCOVER,
     val selectedCategory: String = "All",
+    val sortMode: SortMode = SortMode.TOP_STARS,
+    val recommendedApps: List<StoreAppUi> = emptyList(),
     val query: String = "",
     val selectedApp: StoreAppUi? = null,
     val downloadProgress: Map<String, Float> = emptyMap(),
@@ -71,6 +74,7 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
                         tab = current.selectedTab,
                         category = current.selectedCategory,
                         query = current.query,
+                        sortMode = current.sortMode,
                     )
                     current.copy(
                         isLoading = false,
@@ -78,6 +82,7 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
                         generatedAt = catalog.generatedAt,
                         allApps = decorated,
                         visibleApps = filtered,
+                        recommendedApps = CatalogLogic.recommendations(decorated),
                         categories = cats,
                         error = null,
                     )
@@ -103,6 +108,7 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
                     tab,
                     current.selectedCategory,
                     current.query,
+                    current.sortMode,
                 ),
             )
         }
@@ -117,6 +123,22 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
                     current.selectedTab,
                     category,
                     current.query,
+                    current.sortMode,
+                ),
+            )
+        }
+    }
+
+    fun selectSortMode(sortMode: SortMode) {
+        _state.update { current ->
+            current.copy(
+                sortMode = sortMode,
+                visibleApps = CatalogLogic.filterApps(
+                    current.allApps,
+                    current.selectedTab,
+                    current.selectedCategory,
+                    current.query,
+                    sortMode,
                 ),
             )
         }
@@ -131,6 +153,7 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
                     current.selectedTab,
                     current.selectedCategory,
                     query,
+                    current.sortMode,
                 ),
             )
         }

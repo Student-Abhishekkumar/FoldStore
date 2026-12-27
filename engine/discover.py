@@ -655,6 +655,7 @@ def process_repository(
         "name": pretty_app_name(str(repo.get("name", full_name.split("/")[1]))),
         "developer": owner_login,
         "tagline": tagline,
+        "keywords": extract_keywords(raw_desc, list(repo.get("topics") or [])),
         "category": category,
         "icon_url": icon_url,
         "github_url": github_url,
@@ -673,6 +674,78 @@ def process_repository(
     }
 
 
+_KEYWORD_STOPWORDS = frozenset(
+    {
+        "the", "and", "for", "with", "your", "you", "app", "apps", "android",
+        "open", "source", "free", "this", "that", "from", "into", "tool",
+        "application", "mobile", "phone", "device", "using", "based",
+    }
+)
+
+
+def extract_keywords(description: str, topics: list[str] | None, limit: int = 8) -> list[str]:
+    """Top salient keywords for search: repo topics first, then frequent
+    long words from the description (tiny on-device NLP, no ML model)."""
+    seen: list[str] = []
+    for topic in topics or []:
+        t = str(topic).strip().lower()
+        if t and t not in seen:
+            seen.append(t)
+    counts: dict[str, int] = defaultdict(int)
+    for word in re.findall(r"[a-z][a-z0-9-]{3,}", (description or "").lower()):
+        if word not in _KEYWORD_STOPWORDS:
+            counts[word] += 1
+    for word, _count in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
+        if word not in seen:
+            seen.append(word)
+        if len(seen) >= limit:
+            break
+    return seen[:limit]
+
+
+def annotate_trends(
+    apps: list[dict[str, Any]],
+    previous_catalog: dict[str, Any] | None,
+    now: dt.datetime,
+) -> None:
+    """Annotate each app in-place with star velocity + novelty vs the previous run.
+
+    ``stars_per_day`` = star gain since the previous catalog per elapsed day
+    (0 when no usable previous snapshot). ``is_new`` = absent from the
+    previous catalog. These power the app's Trending sort and New tab.
+    """
+    prev_by_id: dict[str, dict[str, Any]] = {}
+    prev_generated: dt.datetime | None = None
+    if isinstance(previous_catalog, dict):
+        for prev in previous_catalog.get("apps") or []:
+            if isinstance(prev, dict) and prev.get("id"):
+                prev_by_id[str(prev["id"]).lower()] = prev
+        gen_raw = str(previous_catalog.get("generated_at") or "")
+        try:
+            prev_generated = dt.datetime.strptime(gen_raw, "%Y-%m-%dT%H:%M:%SZ").replace(
+                tzinfo=dt.timezone.utc
+            )
+        except ValueError:
+            prev_generated = None
+
+    elapsed_days = 0.0
+    if prev_generated is not None:
+        elapsed_days = (now - prev_generated).total_seconds() / 86400.0
+
+    for app in apps:
+        app_id = str(app.get("id", "")).lower()
+        prev = prev_by_id.get(app_id)
+        app["is_new"] = bool(previous_catalog) and prev is None
+        velocity = 0.0
+        if prev is not None and elapsed_days >= 0.25:
+            try:
+                gain = int(app.get("stars", 0)) - int(prev.get("stars", 0))
+            except (TypeError, ValueError):
+                gain = 0
+            velocity = max(0.0, gain / elapsed_days)
+        app["stars_per_day"] = round(velocity, 1)
+
+
 def build_catalog(
     *,
     per_category: int = 10,
@@ -681,6 +754,7 @@ def build_catalog(
     skip_fdroid: bool = False,
     enable_translate: bool = True,
     seed_file: Path | None = DEFAULT_SEEDS_PATH,
+    previous_catalog: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Discover top unique starred Android apps per category and return validated catalog."""
     now = dt.datetime.now(dt.timezone.utc)
@@ -728,6 +802,7 @@ def build_catalog(
         )
 
     selected = select_top_unique_per_category(discovered, per_category=per_category)
+    annotate_trends(selected, previous_catalog, now)
     categories_present = sorted({a["category"] for a in selected})
 
     catalog = {
@@ -824,6 +899,7 @@ def main(argv: list[str] | None = None) -> int:
         skip_fdroid=args.skip_fdroid,
         enable_translate=not args.no_translate,
         seed_file=seed_path,
+        previous_catalog=previous_catalog,
     )
 
     if args.dry_run:

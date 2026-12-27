@@ -59,39 +59,185 @@ object CatalogLogic {
         return false
     }
 
+    private val tokenPattern = Regex("[a-z0-9]+")
+
     /**
-     * Filter apps by tab, category ("All" shows everyone), and query,
-     * always sorted strictly by GitHub stars descending.
+     * Small synonym expansion for semantic-ish search, including common
+     * Hinglish terms. Original user terms always keep full weight;
+     * expansions count less, so exact matches still rank first.
+     */
+    private val synonyms: Map<String, List<String>> = mapOf(
+        "music" to listOf("audio", "song", "songs", "playlist", "player", "mp3"),
+        "gaane" to listOf("music", "audio", "songs"),
+        "song" to listOf("music", "audio", "playlist"),
+        "photo" to listOf("photos", "gallery", "camera", "picture", "image"),
+        "photos" to listOf("photo", "gallery", "camera", "picture", "image"),
+        "picture" to listOf("photo", "gallery", "image"),
+        "video" to listOf("player", "stream", "watch", "media"),
+        "notes" to listOf("note", "memo", "journal"),
+        "note" to listOf("notes", "memo", "journal"),
+        "chat" to listOf("messenger", "message", "messages"),
+        "message" to listOf("chat", "messenger", "messages"),
+        "pay" to listOf("payment", "upi", "wallet", "finance", "money"),
+        "payment" to listOf("pay", "upi", "wallet", "finance"),
+        "money" to listOf("finance", "wallet", "payment", "expense", "pay"),
+        "password" to listOf("vault", "authenticator", "security", "otp", "accounts"),
+        "map" to listOf("maps", "location", "navigation", "gps"),
+        "maps" to listOf("map", "location", "navigation", "gps"),
+        "download" to listOf("downloader", "torrent", "fetch"),
+        "read" to listOf("reader", "ebook", "books", "manga", "rss"),
+        "book" to listOf("books", "reader", "ebook", "novel"),
+        "books" to listOf("book", "reader", "ebook", "novel"),
+        "game" to listOf("games", "emulator", "retro", "play"),
+        "games" to listOf("game", "emulator", "retro", "play"),
+        "file" to listOf("files", "explorer", "storage", "manager"),
+        "files" to listOf("file", "explorer", "storage", "manager"),
+        "alarm" to listOf("clock", "timer", "reminder"),
+        "clock" to listOf("alarm", "timer", "reminder"),
+        "camera" to listOf("photo", "gallery", "picture"),
+        "vpn" to listOf("proxy", "privacy", "tunnel"),
+        "keyboard" to listOf("ime", "typing", "input"),
+    )
+
+    private fun tokenize(text: String): List<String> =
+        tokenPattern.findAll(text.lowercase()).map { it.value }.filter { it.length >= 2 }.toList()
+
+    private fun expandedQueryTokens(query: String): Map<String, Double> {
+        val weights = mutableMapOf<String, Double>()
+        for (term in tokenize(query)) {
+            weights[term] = (weights[term] ?: 0.0) + 1.0
+            for (syn in synonyms[term].orEmpty()) {
+                weights[syn] = (weights[syn] ?: 0.0) + 0.6
+            }
+        }
+        return weights
+    }
+
+    private fun documentTokens(app: StoreApp): List<String> {
+        val tokens = mutableListOf<String>()
+        repeat(3) { tokens += tokenize(app.name) }
+        repeat(2) { tokens += tokenize(app.category) }
+        tokens += tokenize(app.tagline)
+        tokens += tokenize(app.developer)
+        app.keywords.forEach { tokens += tokenize(it) }
+        return tokens
+    }
+
+    /**
+     * TF-IDF cosine scores for [query] over [pool] (on-device, no model
+     * download): rare terms matter more, name matches weigh most.
+     */
+    private fun semanticScores(pool: List<StoreAppUi>, query: String): Map<String, Double> {
+        val qWeights = expandedQueryTokens(query)
+        if (qWeights.isEmpty() || pool.isEmpty()) return emptyMap()
+        val docs = pool.associate { it.app.id to documentTokens(it.app) }
+        val docFreq = mutableMapOf<String, Int>()
+        docs.values.forEach { doc -> doc.toSet().forEach { docFreq[it] = (docFreq[it] ?: 0) + 1 } }
+        val n = pool.size.toDouble()
+        fun idf(term: String): Double {
+            val df = docFreq[term] ?: 0
+            return kotlin.math.ln((n + 1.0) / (df + 0.5)) + 1.0
+        }
+        val qVector = qWeights.mapValues { (term, w) -> w * idf(term) }
+        val qNorm = kotlin.math.sqrt(qVector.values.sumOf { it * it }).coerceAtLeast(1e-9)
+        return pool.associate { item ->
+            val doc = docs[item.app.id].orEmpty()
+            if (doc.isEmpty()) {
+                item.app.id to 0.0
+            } else {
+                val counts = doc.groupingBy { it }.eachCount()
+                var dot = 0.0
+                var normSq = 0.0
+                for ((term, count) in counts) {
+                    val tfidf = count.toDouble() * idf(term)
+                    normSq += tfidf * tfidf
+                    dot += tfidf * (qVector[term] ?: 0.0)
+                }
+                val score = dot / (kotlin.math.sqrt(normSq).coerceAtLeast(1e-9) * qNorm)
+                item.app.id to score
+            }
+        }
+    }
+
+    /**
+     * Filter apps by tab, category ("All" shows everyone), and query.
+     * Blank query sorts by [sortMode]; a query runs TF-IDF semantic
+     * ranking (with exact-substring fallback) and sorts by relevance.
      */
     fun filterApps(
         items: List<StoreAppUi>,
         tab: StoreTab,
         category: String,
         query: String,
+        sortMode: SortMode = SortMode.TOP_STARS,
     ): List<StoreAppUi> {
         val q = query.trim().lowercase()
-        return items.filter { item ->
+        val pool = items.filter { item ->
             val app = item.app
             val tabMatch = when (tab) {
                 StoreTab.DISCOVER -> true
                 StoreTab.TRUSTED -> app.trustTier == "verified" || app.trustScore >= 70
-                StoreTab.NEW -> app.trustTier == "fresh"
+                StoreTab.NEW -> app.trustTier == "fresh" || app.isNew
                 StoreTab.UPDATES -> item.installState == AppInstallState.UPDATE_AVAILABLE
                 StoreTab.INSTALLED -> item.installState != AppInstallState.NOT_INSTALLED
             }
             if (!tabMatch) return@filter false
+            category == "All" || app.category.equals(category, ignoreCase = true)
+        }
 
-            val catMatch = category == "All" || app.category.equals(category, ignoreCase = true)
-            if (!catMatch) return@filter false
+        if (q.isEmpty()) {
+            return when (sortMode) {
+                SortMode.TOP_STARS -> pool.sortedWith(
+                    compareByDescending<StoreAppUi> { it.app.stars }
+                        .thenByDescending { it.app.trustScore }
+                )
+                SortMode.TRENDING -> pool.sortedWith(
+                    compareByDescending<StoreAppUi> { it.app.starsPerDay }
+                        .thenByDescending { it.app.stars }
+                )
+                SortMode.SAFEST -> pool.sortedWith(
+                    compareByDescending<StoreAppUi> { it.app.trustScore }
+                        .thenByDescending { it.app.stars }
+                )
+            }
+        }
 
-            if (q.isEmpty()) return@filter true
-            app.name.lowercase().contains(q) ||
+        val scores = semanticScores(pool, q)
+        return pool.filter { item ->
+            val app = item.app
+            (scores[app.id] ?: 0.0) > 0.0 ||
+                app.name.lowercase().contains(q) ||
                 app.category.lowercase().contains(q) ||
-                app.developer.lowercase().contains(q)
+                app.developer.lowercase().contains(q) ||
+                app.tagline.lowercase().contains(q) ||
+                app.keywords.any { it.lowercase().contains(q) }
         }.sortedWith(
-            compareByDescending<StoreAppUi> { it.app.stars }
-                .thenByDescending { it.app.trustScore }
+            compareByDescending<StoreAppUi> { scores[it.app.id] ?: 0.0 }
+                .thenByDescending { it.app.stars }
         )
+    }
+
+    /**
+     * "Recommended for you": not-yet-installed apps scored by category
+     * affinity with the user's installed apps, trust, star velocity and
+     * novelty. Empty when nothing is installed yet (UI hides the row).
+     */
+    fun recommendations(items: List<StoreAppUi>, limit: Int = 10): List<StoreAppUi> {
+        val installed = items.filter { it.installState != AppInstallState.NOT_INSTALLED }
+        if (installed.isEmpty()) return emptyList()
+        val affinity = installed.groupingBy { it.app.category.lowercase() }.eachCount()
+        return items
+            .filter { it.installState == AppInstallState.NOT_INSTALLED }
+            .sortedWith(
+                compareByDescending<StoreAppUi> { item ->
+                    val app = item.app
+                    (affinity[app.category.lowercase()] ?: 0) * 100.0 +
+                        app.trustScore +
+                        minOf(app.starsPerDay, 50.0) +
+                        if (app.isNew) 10.0 else 0.0
+                }.thenByDescending { it.app.stars }
+            )
+            .take(limit)
     }
 
     /** Number of installed apps that have a newer catalog version ready to install. */

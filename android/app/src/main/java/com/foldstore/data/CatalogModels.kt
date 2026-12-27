@@ -31,6 +31,9 @@ data class StoreApp(
     @SerialName("package_name") val packageName: String? = null,
     @SerialName("created_at") val createdAt: String = "",
     @SerialName("updated_at") val updatedAt: String = "",
+    val keywords: List<String> = emptyList(),
+    @SerialName("stars_per_day") val starsPerDay: Double = 0.0,
+    @SerialName("is_new") val isNew: Boolean = false,
 )
 
 @Serializable
@@ -48,6 +51,12 @@ enum class StoreTab(val label: String) {
     NEW("New"),
     UPDATES("Updates"),
     INSTALLED("Installed"),
+}
+
+enum class SortMode(val label: String) {
+    TOP_STARS("Top rated"),
+    TRENDING("Trending"),
+    SAFEST("Safest"),
 }
 
 enum class AppInstallState {

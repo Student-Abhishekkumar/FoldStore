@@ -386,3 +386,38 @@ def test_process_repository_falls_back_to_fdroid_apk():
     assert entry["version"] == "3.7.14"
     assert entry["package_name"] == "org.notesapp"
     assert entry["stars"] >= 10000
+
+
+def test_extract_keywords_topics_first_then_frequent_words():
+    from discover import extract_keywords
+
+    out = extract_keywords(
+        "Fast encrypted photo backup for your photos and videos photos",
+        ["photography", "backup"],
+    )
+    assert out[0] == "photography"
+    assert "backup" in out
+    assert "photos" in out
+    assert "android" not in out  # stopword
+    assert len(out) <= 8
+
+
+def test_annotate_trends_velocity_and_new():
+    import datetime as dt
+
+    from discover import annotate_trends
+
+    now = dt.datetime(2026, 12, 27, tzinfo=dt.timezone.utc)
+    previous = {
+        "generated_at": "2026-12-25T00:00:00Z",
+        "apps": [{"id": "org/a", "stars": 10000}],
+    }
+    apps = [
+        {"id": "org/a", "stars": 10400},
+        {"id": "org/b", "stars": 12000},
+    ]
+    annotate_trends(apps, previous, now)
+    assert apps[0]["stars_per_day"] == 200.0  # +400 over 2 days
+    assert apps[0]["is_new"] is False
+    assert apps[1]["stars_per_day"] == 0.0
+    assert apps[1]["is_new"] is True

@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.foldstore.data.AppInstallState
 import com.foldstore.data.CatalogLogic
+import com.foldstore.data.SortMode
 import com.foldstore.data.StoreAppUi
 import com.foldstore.data.StoreTab
 import com.foldstore.ui.StoreUiState
@@ -85,6 +86,7 @@ fun StoreScreen(
     state: StoreUiState,
     onSelectTab: (StoreTab) -> Unit,
     onSelectCategory: (String) -> Unit,
+    onSelectSortMode: (SortMode) -> Unit,
     onQueryChange: (String) -> Unit,
     onRefresh: () -> Unit,
     onOpenDetail: (StoreAppUi) -> Unit,
@@ -132,7 +134,11 @@ fun StoreScreen(
             1 -> "1 update ready"
             else -> "${state.visibleApps.size} updates ready"
         }
-        state.visibleApps.size == state.allApps.size -> "Sorted by stars"
+        state.visibleApps.size == state.allApps.size -> when (state.sortMode) {
+            SortMode.TRENDING -> "Trending now"
+            SortMode.SAFEST -> "Safest first"
+            SortMode.TOP_STARS -> "Sorted by stars"
+        }
         else -> "${state.visibleApps.size} of ${state.allApps.size} apps"
     }
 
@@ -207,6 +213,47 @@ fun StoreScreen(
                     totalCount = appCount,
                     onSelectCategory = onSelectCategory,
                 )
+            }
+
+            if (state.query.isBlank()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    SortPills(
+                        selectedSortMode = state.sortMode,
+                        onSelectSortMode = onSelectSortMode,
+                    )
+                }
+            }
+
+            if (
+                state.selectedTab == StoreTab.DISCOVER &&
+                state.query.isBlank() &&
+                state.recommendedApps.isNotEmpty()
+            ) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    SectionHeader(
+                        title = "Recommended for you",
+                        subtitle = "Based on your installed apps",
+                    )
+                }
+
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.height(208.dp),
+                    ) {
+                        items(state.recommendedApps, key = { "rec-" + it.app.id }) { rec ->
+                            Box(modifier = Modifier.width(168.dp)) {
+                                AppGridCard(
+                                    item = rec,
+                                    progress = state.downloadProgress[rec.app.id],
+                                    onCardClick = { onOpenDetail(rec) },
+                                    onActionClick = { onPrimaryAction(rec) },
+                                    onGitHubClick = { onOpenGitHub(rec.app.githubUrl) },
+                                )
+                            }
+                        }
+                    }
+                }
             }
 
             item(span = { GridItemSpan(maxLineSpan) }) {
@@ -738,6 +785,47 @@ private fun CategoryPills(
                         },
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SortPills(
+    selectedSortMode: SortMode,
+    onSelectSortMode: (SortMode) -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+        SortMode.entries.forEach { mode ->
+            val selected = mode == selectedSortMode
+            Surface(
+                onClick = { onSelectSortMode(mode) },
+                shape = RoundedCornerShape(50),
+                color = if (selected) {
+                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f)
+                } else {
+                    MaterialTheme.colorScheme.surface
+                },
+                border = BorderStroke(
+                    1.dp,
+                    if (selected) {
+                        MaterialTheme.colorScheme.secondary.copy(alpha = 0.32f)
+                    } else {
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.8f)
+                    },
+                ),
+            ) {
+                Text(
+                    text = mode.label,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                )
             }
         }
     }

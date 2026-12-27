@@ -24,6 +24,7 @@ class MainActivity : ComponentActivity() {
                     state = state,
                     onSelectTab = vm::selectTab,
                     onSelectCategory = vm::selectCategory,
+                    onSelectSortMode = vm::selectSortMode,
                     onQueryChange = vm::updateQuery,
                     onRefresh = { vm.refresh(forceRefresh = true) },
                     onOpenDetail = vm::openDetail,
