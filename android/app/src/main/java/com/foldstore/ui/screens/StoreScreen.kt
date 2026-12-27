@@ -858,6 +858,7 @@ private fun FeaturedCard(
                         fontWeight = FontWeight.Bold,
                         color = Color.White.copy(alpha = 0.85f),
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -1018,8 +1019,8 @@ private fun SortPills(
     selectedSortMode: SortMode,
     onSelectSortMode: (SortMode) -> Unit,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-        SortMode.entries.forEach { mode ->
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(SortMode.entries, key = { it.name }) { mode ->
             val selected = mode == selectedSortMode
             Surface(
                 onClick = { onSelectSortMode(mode) },
