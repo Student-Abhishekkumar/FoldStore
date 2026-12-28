@@ -370,7 +370,7 @@ private fun CheckPill(
 ) {
     Surface(
         shape = RoundedCornerShape(50),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(
             1.5.dp,
             MaterialTheme.colorScheme.onSurface,

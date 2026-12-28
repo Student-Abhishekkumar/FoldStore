@@ -16,7 +16,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -28,7 +31,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
@@ -86,6 +91,8 @@ import com.foldstore.ui.theme.trustTierColor
 @Composable
 fun StoreScreen(
     state: StoreUiState,
+    isDarkTheme: Boolean = false,
+    onToggleTheme: () -> Unit = {},
     onSelectTab: (StoreTab) -> Unit,
     onSelectCategory: (String) -> Unit,
     onSelectSortMode: (SortMode) -> Unit,
@@ -170,6 +177,8 @@ fun StoreScreen(
             item(span = { GridItemSpan(maxLineSpan) }) {
                 StoreTopBar(
                     isRefreshing = state.isRefreshing,
+                    isDarkTheme = isDarkTheme,
+                    onToggleTheme = onToggleTheme,
                     onRefresh = onRefresh,
                 )
             }
@@ -346,6 +355,8 @@ fun StoreScreen(
 @Composable
 private fun StoreTopBar(
     isRefreshing: Boolean,
+    isDarkTheme: Boolean,
+    onToggleTheme: () -> Unit,
     onRefresh: () -> Unit,
 ) {
     Row(
@@ -363,6 +374,27 @@ private fun StoreTopBar(
                 color = MaterialTheme.colorScheme.onBackground,
             )
         }
+        Surface(
+            onClick = onToggleTheme,
+            modifier = Modifier.size(40.dp),
+            shape = RoundedCornerShape(13.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            shadowElevation = 1.dp,
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = if (isDarkTheme) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+                    contentDescription = if (isDarkTheme) "Switch to light theme" else "Switch to dark theme",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+        Spacer(modifier = Modifier.width(8.dp))
         if (isRefreshing) {
             Box(
                 modifier = Modifier.size(40.dp),
@@ -404,7 +436,12 @@ private fun StoreBottomBar(
     updateCount: Int,
     onSelectTab: (StoreTab) -> Unit,
 ) {
-    Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
+    ) {
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
@@ -415,6 +452,7 @@ private fun StoreBottomBar(
             NavigationBar(
                 containerColor = Color.Transparent,
                 tonalElevation = 0.dp,
+                windowInsets = WindowInsets(0.dp, 0.dp, 0.dp, 0.dp),
             ) {
         StoreTab.entries.forEach { tab ->
             val selected = tab == selectedTab
@@ -725,7 +763,7 @@ private fun FeaturedCard(
         onClick = onCardClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.primary,
+        color = Color(0xFFE11D48),
         border = BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface),
         shadowElevation = 6.dp,
     ) {
@@ -739,7 +777,7 @@ private fun FeaturedCard(
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 1.sp,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = Color(0xFFE11D48),
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                 )
             }
@@ -832,7 +870,7 @@ private fun FeaturedCard(
                         shape = RoundedCornerShape(50),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color.White,
-                            contentColor = MaterialTheme.colorScheme.primary,
+                            contentColor = Color(0xFFE11D48),
                         ),
                         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 0.dp),
                     ) {
