@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T01:29:22Z",
+  "generated_at": "2026-12-28T01:48:27Z",
   "per_category": 100,
   "categories": [
     "All",
@@ -40,7 +40,7 @@
       "apk_size_mb": 128.9,
       "apk_sha256": "471a7c220289b9c49f1938c3012b1c0a83948c72ba78ccc91d66a7d5cc614d1d",
       "license": "MIT",
-      "stars": 217220,
+      "stars": 217295,
       "trust_score": 68,
       "trust_tier": "trusted",
       "checks": {
@@ -79,7 +79,7 @@
       "apk_size_mb": 75.5,
       "apk_sha256": "29480c1083e07729482b9cc1f57e6305a1629b615767d3aa853e9d2ab58e7e12",
       "license": "AGPL-3.0",
-      "stars": 137967,
+      "stars": 137972,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -118,7 +118,7 @@
       "apk_size_mb": 134.5,
       "apk_sha256": "5e202c9b57a806b61ad694e4be55dfeff3aab39516cc7fe09ba9a6d34ff38dbe",
       "license": "AGPL-3.0",
-      "stars": 136575,
+      "stars": 136583,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -157,7 +157,7 @@
       "apk_size_mb": 70.6,
       "apk_sha256": "4ba64ab6b7251534f660dfff8b413414ab16d739ffe3460994c5a1a3c9840f0c",
       "license": "AGPL-3.0",
-      "stars": 124489,
+      "stars": 124490,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -196,7 +196,7 @@
       "apk_size_mb": 598.0,
       "apk_sha256": "00ca2ea2ba75153bc5177f1a5fb662eacdc58dfab94981d3b712a285dfe08149",
       "license": "MIT",
-      "stars": 123014,
+      "stars": 123017,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -235,7 +235,7 @@
       "apk_size_mb": 150.3,
       "apk_sha256": "ef76bb53d9a59af0d302f98e58bb5df596bf7d35f29e23e5ec462d54e7617dfc",
       "license": "MIT",
-      "stars": 114346,
+      "stars": 114360,
       "trust_score": 68,
       "trust_tier": "trusted",
       "checks": {
@@ -274,7 +274,7 @@
       "apk_size_mb": 44.7,
       "apk_sha256": "9e392521bab55d38a893b506da66700a5712b874fea63182932ed0b8aa8ccf2d",
       "license": "Apache-2.0",
-      "stars": 106727,
+      "stars": 106730,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -294,7 +294,7 @@
       "id": "ccch1mneyyy/dsh-Go",
       "name": "dsh Go",
       "developer": "ccch1mneyyy",
-      "tagline": "dsh-go — Put DeepSeek Harness, Claude Code, Codex, Antigravity, and other…",
+      "tagline": "dsh-go — DeepSeek Harness Claude Code Codex Antigravity and other agents are…",
       "keywords": [
         "ai-agent",
         "android",
@@ -313,7 +313,7 @@
       "apk_size_mb": 279.4,
       "apk_sha256": "247c73755d1a64f140fee799ac086170dee08ac05acbdc6b3dfd4bf190bf97fd",
       "license": "AGPL-3.0",
-      "stars": 81864,
+      "stars": 81891,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -352,7 +352,7 @@
       "apk_size_mb": 235.4,
       "apk_sha256": "a1a5e8d41d7aa0c895d56e8270b583f2cb3577c21487ce47869ed946e15d6062",
       "license": "AGPL-3.0",
-      "stars": 81001,
+      "stars": 81002,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -391,7 +391,7 @@
       "apk_size_mb": 47.6,
       "apk_sha256": "691d481b8d6737070501470db54590cee123d3730170466b35f1615f61a8d5ce",
       "license": "GPL-3.0",
-      "stars": 73701,
+      "stars": 73709,
       "trust_score": 60,
       "trust_tier": "trusted",
       "checks": {
@@ -469,7 +469,7 @@
       "apk_size_mb": 33.5,
       "apk_sha256": "fdd476982cd74f2f00aac12d3683b1fa260a0b2d146411b94e09d773be3a7b56",
       "license": "Custom",
-      "stars": 68055,
+      "stars": 68057,
       "trust_score": 80,
       "trust_tier": "verified",
       "checks": {
@@ -561,7 +561,7 @@
       "id": "bannedbook/fanqiang",
       "name": "Fanqiang",
       "developer": "bannedbook",
-      "tagline": "VPN - Secure Internet Access",
+      "tagline": "Overcoming the Firewall-Scientific Internet Access",
       "keywords": [
         "brook",
         "daze",
@@ -619,7 +619,7 @@
       "apk_size_mb": 147.9,
       "apk_sha256": "e5139520d9d7d735389f2c85fc0f527ac2b9f2c7e9abfa59a66b1021cccb8e1f",
       "license": "Custom",
-      "stars": 57850,
+      "stars": 57851,
       "trust_score": 80,
       "trust_tier": "verified",
       "checks": {
@@ -631,7 +631,7 @@
       },
       "package_name": "net.cozic.joplin",
       "created_at": "2017-01-16T21:49:41Z",
-      "updated_at": "2026-12-28T00:17:15Z",
+      "updated_at": "2026-12-28T01:32:22Z",
       "is_new": false,
       "stars_per_day": 0.0
     },
@@ -750,7 +750,7 @@
       "id": "Predidit/Kazumi",
       "name": "Kazumi",
       "developer": "Predidit",
-      "tagline": "An anime collection app based on custom rules, supporting online streaming…",
+      "tagline": "A drama collection APP based on custom rules that supports online viewing of…",
       "keywords": [
         "android",
         "cross-platform",
@@ -808,7 +808,7 @@
       "apk_size_mb": 4.3,
       "apk_sha256": "1f66ec8f832dafcb32f97c501aad964398a335862691752fa29a15fa91d724e2",
       "license": "GPL-3.0",
-      "stars": 46930,
+      "stars": 46931,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -925,7 +925,7 @@
       "apk_size_mb": 2.5,
       "apk_sha256": "6e273ab0e991c4e79bc8b1bbb9b9dd739ccac1a8712a541a214078886b7b790f",
       "license": "Apache-2.0",
-      "stars": 38060,
+      "stars": 38063,
       "trust_score": 94,
       "trust_tier": "verified",
       "checks": {
@@ -1037,7 +1037,7 @@
       "apk_size_mb": 179.3,
       "apk_sha256": "860f0855a46b218eb5d4c2b940dc2a067ab49857dfa145a6210fc205e063c259",
       "license": "GPL-3.0",
-      "stars": 35496,
+      "stars": 35497,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -1252,7 +1252,7 @@
       "id": "xiaojieonly/Ehviewer_CN_SXJ",
       "name": "Ehviewer CN SXJ",
       "developer": "xiaojieonly",
-      "tagline": "EHViewer, powered by love, moving forward with joy",
+      "tagline": "ehviewer, use love to generate electricity and move forward happily",
       "keywords": [
         "android",
         "apk",
@@ -1310,7 +1310,7 @@
       "apk_size_mb": 34.4,
       "apk_sha256": "52017248d29c6e0ee8904643431c47dc06ebe69f988e384daee3f9ef90df8292",
       "license": "GPL-3.0",
-      "stars": 30579,
+      "stars": 30580,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -1439,7 +1439,7 @@
       "id": "pppscn/SmsForwarder",
       "name": "SmsForwarder",
       "developer": "pppscn",
-      "tagline": "Open-source Social app for Android.",
+      "tagline": "SMS forwarder - monitor Android mobile phone text messages, incoming calls…",
       "keywords": [
         "android",
         "api",
@@ -1536,7 +1536,7 @@
       "apk_size_mb": 339.5,
       "apk_sha256": "4d7bb36ce40279cbe78690e1a1bbb72bf7128fba50b5ede70af882b15cb9ce87",
       "license": "Custom",
-      "stars": 29039,
+      "stars": 29043,
       "trust_score": 55,
       "trust_tier": "trusted",
       "checks": {
@@ -1614,7 +1614,7 @@
       "apk_size_mb": 42.7,
       "apk_sha256": "98d859045d149f0d589942a32dcd465c6b1b9cc71347f050ef5c6e6decef3ac0",
       "license": "Apache-2.0",
-      "stars": 27372,
+      "stars": 27374,
       "trust_score": 85,
       "trust_tier": "verified",
       "checks": {
@@ -1653,7 +1653,7 @@
       "apk_size_mb": 26.5,
       "apk_sha256": "0026bd25ce5b1c6bdc5bd2c9589a08a811ddc4fa7c994cf937729d5b7010619d",
       "license": "Apache-2.0",
-      "stars": 26576,
+      "stars": 26577,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -1688,7 +1688,7 @@
       "apk_size_mb": 119.3,
       "apk_sha256": "b38d59d04fa62956a90ce29edfc578c2a8f20651b15666d2529cbcc22f1314ea",
       "license": "GPL-3.0",
-      "stars": 26165,
+      "stars": 26166,
       "trust_score": 60,
       "trust_tier": "trusted",
       "checks": {
@@ -1823,7 +1823,7 @@
       "id": "open-ani/animeko",
       "name": "Animeko",
       "developer": "open-ani",
-      "tagline": "A one-stop anime platform for finding, following, and watching anime, with…",
+      "tagline": "A one-stop Danmaku platform for finding, following, and watching Fans, with…",
       "keywords": [
         "android",
         "ani",
@@ -1842,7 +1842,7 @@
       "apk_size_mb": 64.5,
       "apk_sha256": "39e03a0b128d55d0ea7f111e99ba6ff77c2863b446425d864ec3e60413e5d14f",
       "license": "AGPL-3.0",
-      "stars": 22889,
+      "stars": 22890,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -1917,7 +1917,7 @@
       "apk_size_mb": 14.2,
       "apk_sha256": "6ec8cf9be90b88328e9298702b43be42c1d12f8843c34dddf8de6bee38115790",
       "license": "GPL-3.0",
-      "stars": 22722,
+      "stars": 22723,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -1956,7 +1956,7 @@
       "apk_size_mb": 36.4,
       "apk_sha256": "3990d036f47aebf5391faa9812a79b5ca5a536f70c7f93c8b4c9f528ff3fada8",
       "license": "GPL-3.0",
-      "stars": 22089,
+      "stars": 22099,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -2034,7 +2034,7 @@
       "apk_size_mb": 82.1,
       "apk_sha256": "6f498d5f8ef76b6c712385c8eea6502188a1666b324a9b40c998487a865792f9",
       "license": "Apache-2.0",
-      "stars": 21527,
+      "stars": 21528,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -2073,7 +2073,7 @@
       "apk_size_mb": 38.9,
       "apk_sha256": "1474997227d2dc8187e5648810748a3e65aeacd343aca7ca4ba5e12ed33a60a2",
       "license": "Apache-2.0",
-      "stars": 21295,
+      "stars": 21297,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -2149,7 +2149,7 @@
       "apk_size_mb": 4.6,
       "apk_sha256": "cf0b931f69bbd15ceac6a1f12d7facd0a852c18c46f5aab031505b5c8af045d7",
       "license": "MIT",
-      "stars": 20312,
+      "stars": 20320,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -2377,7 +2377,7 @@
       "apk_size_mb": 16.6,
       "apk_sha256": "a2520418aec255955fd93604bd64105245fc773f87b322c16da227f827fd346a",
       "license": "GPL-3.0",
-      "stars": 16795,
+      "stars": 16796,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -2455,7 +2455,7 @@
       "apk_size_mb": 254.0,
       "apk_sha256": "e8a05cdd066b49f9dd71dc56e1c1e95c92afe6c7fe4b63d48cc431eb0bc6c7b7",
       "license": "Apache-2.0",
-      "stars": 16313,
+      "stars": 16314,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -2553,7 +2553,7 @@
       "id": "pengchujin/aerial-tv",
       "name": "Aerial Tv",
       "developer": "pengchujin",
-      "tagline": "A clean home screen for Chinese TVs: an open-source Android TV home screen…",
+      "tagline": "A clean desktop for domestic TVs: The open source Android TV desktop is…",
       "keywords": [
         "china-market",
         "launcher",
@@ -2570,7 +2570,7 @@
       "apk_size_mb": 3.1,
       "apk_sha256": "57d640b5916687b1437901fb8aaec6b3f071fdc4ff482960118f4988f6d3b3a0",
       "license": "MIT",
-      "stars": 15557,
+      "stars": 15562,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -2590,7 +2590,7 @@
       "id": "CarGuo/gsy_github_app_flutter",
       "name": "Gsy Github App Flutter",
       "developer": "CarGuo",
-      "tagline": "Flutter is an exceptionally comprehensive open-source project with a wide…",
+      "tagline": "Flutter is an ultra-complete open source project with rich functions and…",
       "keywords": [
         "android",
         "cross-platform",
@@ -2648,7 +2648,7 @@
       "apk_size_mb": 13.9,
       "apk_sha256": "eaa165edba5b537a020b4da98b155449e2b14c5602db889127c019daa00b6b05",
       "license": "Custom",
-      "stars": 15418,
+      "stars": 15419,
       "trust_score": 40,
       "trust_tier": "fresh",
       "checks": {
@@ -2855,7 +2855,7 @@
       },
       "package_name": "com.retroarch",
       "created_at": "2010-05-27T14:47:40Z",
-      "updated_at": "2026-12-28T01:24:29Z",
+      "updated_at": "2026-12-28T01:35:46Z",
       "is_new": false,
       "stars_per_day": 0.0
     },
@@ -3017,7 +3017,7 @@
       "id": "Notsfsssf/pixez-flutter",
       "name": "Pixez Flutter",
       "developer": "Notsfsssf",
-      "tagline": "A third-party Pixiv Flutter client that supports direct connection without a…",
+      "tagline": "A third-party Pixiv flutter client that supports agent-free direct connection…",
       "keywords": [
         "android",
         "flutter",
@@ -3072,7 +3072,7 @@
       "apk_size_mb": 8.8,
       "apk_sha256": "437dbb55540ac573f864938fc3595f69fc13df5d568b237aded9935559fe1353",
       "license": "GPL-3.0",
-      "stars": 13248,
+      "stars": 13249,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -3280,7 +3280,7 @@
       "id": "ZCShou/GoGoGo",
       "name": "GoGoGo",
       "developer": "ZCShou",
-      "tagline": "A virtual positioning tool based on the Android Debugging API + Baidu Maps…",
+      "tagline": "A virtual positioning tool based on Android debugging API + Baidu Map, and…",
       "keywords": [
         "android",
         "fake-gps",
@@ -3415,7 +3415,7 @@
       "apk_size_mb": 210.4,
       "apk_sha256": "bdf234cb4c64caec97ec77f68276f800e40f102d2956467284d947d4fde04184",
       "license": "GPL-3.0",
-      "stars": 11893,
+      "stars": 11894,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -3435,7 +3435,7 @@
       "id": "Sjj1024/PakePlus-Android",
       "name": "PakePlus Android",
       "developer": "Sjj1024",
-      "tagline": "PLEASE SELECT TWO DISTINCT LANGUAGES",
+      "tagline": "Turn any webpage/HTML/Vue/React and so on into desktop and mobile app under 5M…",
       "keywords": [
         "build",
         "pacbao",
@@ -3493,7 +3493,7 @@
       "apk_size_mb": 26.4,
       "apk_sha256": "2af4caa9512e8671b4a04329e31d5181f36bff3d35cdafd204dfaec78e984efa",
       "license": "MPL-2.0",
-      "stars": 11781,
+      "stars": 11782,
       "trust_score": 100,
       "trust_tier": "verified",
       "checks": {
@@ -3569,7 +3569,7 @@
       "apk_size_mb": 50.4,
       "apk_sha256": "c6bb58a122c8c19e832da34beb56eea98faea68d5d0687a0bf5a46796923ea2d",
       "license": "GPL-3.0",
-      "stars": 11453,
+      "stars": 11455,
       "trust_score": 75,
       "trust_tier": "trusted",
       "checks": {
@@ -3647,7 +3647,7 @@
       "apk_size_mb": 55.1,
       "apk_sha256": "d5d7b35702892f0f2b93381ac818a57e6149e9d3920bd8a0ed493d156de21bce",
       "license": "GPL-3.0",
-      "stars": 11080,
+      "stars": 11081,
       "trust_score": 60,
       "trust_tier": "trusted",
       "checks": {
@@ -3784,7 +3784,7 @@
       "id": "AAswordman/Operit",
       "name": "Operit",
       "developer": "AAswordman",
-      "tagline": "PLEASE SELECT TWO DISTINCT LANGUAGES",
+      "tagline": "The most powerful AI agent and AI chat software on Android/Operit is the most…",
       "keywords": [
         "agent",
         "ai",
