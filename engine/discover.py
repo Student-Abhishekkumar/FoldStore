@@ -99,9 +99,9 @@ ALL_CATEGORIES = (
     "System",
 )
 
-# Star floor per category: every category requires 10k+ GitHub stars, with no
+# Star floor per category: every category requires 1k+ GitHub stars, with no
 # niche exceptions (all apps must clear the same quality bar).
-DEFAULT_MIN_STARS = 10000
+DEFAULT_MIN_STARS = 1000
 CATEGORY_MIN_STARS: dict[str, int] = {
     category: DEFAULT_MIN_STARS for category in ALL_CATEGORIES
 }
@@ -228,7 +228,7 @@ def load_fdroid_lookup(skip: bool = False) -> dict[str, dict[str, str]]:
     Also captures each app's newest F-Droid package (APK file name, SHA-256,
     size, version) from the index ``packages`` table, so repos that ship no
     GitHub release APK can still enter the catalog via their F-Droid APK
-    (the 10k+ star floor and all other filters still apply).
+    (the 1k+ star floor and all other filters still apply).
     """
     if skip:
         return {}
@@ -326,13 +326,13 @@ def discover_candidate_repos(
             if len(items) < search_per_page:
                 break
 
-    # 1b. Broad global search: all Android repos with 10k+ stars, any category.
+    # 1b. Broad global search: all Android repos with 1k+ stars, any category.
     if not client.rate_limited:
         for page in range(1, 4):
             status, data = client.get_json(
                 f"{GITHUB_API}/search/repositories",
                 params={
-                    "q": "topic:android archived:false fork:false stars:>=10000",
+                    "q": "topic:android archived:false fork:false stars:>=1000",
                     "sort": "stars",
                     "order": "desc",
                     "per_page": 100,
@@ -348,13 +348,13 @@ def discover_candidate_repos(
                 break
 
     # 1c. Broad text search: repos that mention Android in name/description
-    # but carry no android topic (still strictly 10k+ stars).
+    # but carry no android topic (still strictly 1k+ stars).
     if not client.rate_limited:
         for page in range(1, 3):
             status, data = client.get_json(
                 f"{GITHUB_API}/search/repositories",
                 params={
-                    "q": "android in:name,description archived:false fork:false stars:>=10000",
+                    "q": "android in:name,description archived:false fork:false stars:>=1000",
                     "sort": "stars",
                     "order": "desc",
                     "per_page": 100,
@@ -369,7 +369,7 @@ def discover_candidate_repos(
             if len(items) < 100:
                 break
 
-    # 1d. Generic top-starred search (>=10k, no Android keywords): catches
+    # 1d. Generic top-starred search (>=1k, no Android keywords): catches
     # downloadable apps whose repo metadata never mentions Android.
     # The APK-asset + library filters downstream keep this safe.
     if not client.rate_limited:
@@ -377,7 +377,7 @@ def discover_candidate_repos(
             status, data = client.get_json(
                 f"{GITHUB_API}/search/repositories",
                 params={
-                    "q": "archived:false fork:false stars:>=10000",
+                    "q": "archived:false fork:false stars:>=1000",
                     "sort": "stars",
                     "order": "desc",
                     "per_page": 100,
@@ -392,7 +392,7 @@ def discover_candidate_repos(
             if len(items) < 100:
                 break
 
-    # 2. Rising repos created in the last year (10k floor still applies), so
+    # 2. Rising repos created in the last year (1k floor still applies), so
     # new hits that crossed the star threshold recently also surface quickly.
     now = dt.datetime.now(dt.timezone.utc)
     since_365d = (now - dt.timedelta(days=365)).strftime("%Y-%m-%d")
@@ -400,7 +400,7 @@ def discover_candidate_repos(
         status, data = client.get_json(
             f"{GITHUB_API}/search/repositories",
             params={
-                "q": f"topic:android-app archived:false fork:false created:>{since_365d} stars:>=10000",
+                "q": f"topic:android-app archived:false fork:false created:>{since_365d} stars:>=1000",
                 "sort": "stars",
                 "order": "desc",
                 "per_page": 50,
@@ -556,7 +556,7 @@ def process_repository(
 
     stars = int(repo.get("stargazers_count", 0))
     category = classify_category(repo.get("description"), repo.get("topics") or [], repo.get("name"))
-    # Strict 10k+ star floor for every category (no niche exceptions).
+    # Strict 1k+ star floor for every category (no niche exceptions).
     if stars < CATEGORY_MIN_STARS.get(category, DEFAULT_MIN_STARS):
         return None
 

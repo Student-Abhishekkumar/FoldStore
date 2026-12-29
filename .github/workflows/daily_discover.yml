@@ -42,6 +42,7 @@ jobs:
             --previous-catalog catalog.json \
             --auto-grow-step 100 \
             --max-per-category 500 \
+            --max-inspect 1200 \
             --out site
 
       - name: Include Anime web preview

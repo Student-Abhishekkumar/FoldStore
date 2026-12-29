@@ -2,11 +2,11 @@
 
 [![Build](https://img.shields.io/github/actions/workflow/status/Student-Abhishekkumar/FoldStore/build-release.yml)](https://github.com/Student-Abhishekkumar/FoldStore/actions/workflows/build-release.yml)
 [![Discovery](https://img.shields.io/github/actions/workflow/status/Student-Abhishekkumar/FoldStore/daily_discover.yml)](https://github.com/Student-Abhishekkumar/FoldStore/actions/workflows/daily_discover.yml)
-[![Catalog](https://img.shields.io/badge/catalog-82%20apps%20·%2010k%2B%20stars-crimson)](https://github.com/Student-Abhishekkumar/FoldStore/blob/main/catalog.json)
+[![Catalog](https://img.shields.io/badge/catalog-299%20apps%20·%201k%2B%20stars-crimson)](https://github.com/Student-Abhishekkumar/FoldStore/blob/main/catalog.json)
 [![GitHub Pages](https://img.shields.io/github/deployments/Student-Abhishekkumar/FoldStore/github-pages)](https://student-abhishekkumar.github.io/FoldStore/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **A curated, zero-operations app store for the best open-source Android apps — every single one backed by 10,000+ GitHub stars.**
+> **A curated, zero-operations app store for the best open-source Android apps — every single one backed by 1,000+ GitHub stars.**
 
 FoldStore is a native Kotlin + Jetpack Compose app in a premium **crimson red & gold** Material 3 Material You-inspired skin — phone-first, calm, and built for one-thumb browsing. Behind it sits a fully serverless engine on GitHub Actions that rediscovers the catalog every hour, scores its trustworthiness, and publishes it as a static JSON file. No servers. No databases. **$0/month.**
 
@@ -36,7 +36,7 @@ adb install app-release.apk
 
 | | |
 |---|---|
-| **Strict 10k+ star floor** | Every app in the catalog has **at least 10,000 GitHub stars** — across every category, with no niche exceptions. |
+| **Strict 1k+ star floor** | Every app in the catalog has **at least 1,000 GitHub stars** — across every category, with no niche exceptions. |
 | **Curated, not crowded** | Top apps per category, deduplicated, sorted by stars — not an endless sludge of SKETCHY APKs. |
 | **Trust, computed** | A transparent 0–100 trust score from license, F-Droid/IzzyOnDroid listing, release activity, checksum availability, and account maturity. |
 | **Checksum-verified installs** | Every APK download is verified against its SHA-256 **before** Android's installer ever sees it. |
@@ -146,14 +146,14 @@ seeds + GitHub Search ──▶ candidates ──▶ inspect repos ──▶ cho
 
 **How apps are found**
 
-- **High-signal queries per category**, e.g. `topic:android (privacy OR vpn OR password) archived:false fork:false stars:>=10000`
+- **High-signal queries per category**, e.g. `topic:android (privacy OR vpn OR password) archived:false fork:false stars:>=1000`
 - **Global sweeps** in Tools: `topic:android`, `android in:name`, `android in:description`, `topic:f-droid`, `topic:fdroid`, `topic:mobile-app`, `topic:android-app`
 - **Curated seeds** (`engine/seeds.json`) so well-known apps are always considered
 - Libraries and SDKs are filtered out — only installable Android apps make the cut
 
 **Strict quality bar**
 
-Every category shares the same floor: `DEFAULT_MIN_STARS = 10_000`. There are **no per-category exceptions** — if an app has fewer than 10k stars, it does not ship.
+Every category shares the same floor: `DEFAULT_MIN_STARS = 1_000`. There are **no per-category exceptions** — if an app has fewer than 1k stars, it does not ship.
 
 **How trust is earned**
 
@@ -326,7 +326,7 @@ foldstore/
 │   ├── icons.py                #   categories, names, icon resolution
 │   ├── translate.py            #   English tagline translation (cached)
 │   ├── seeds.json              #   curated high-star seed repos
-│   └── test_engine.py          #   15 pytest checks (incl. strict 10k floor)
+│   └── test_engine.py          #   19 pytest checks (incl. strict 1k floor)
 ├── android/                    # 📱 Kotlin + Jetpack Compose app
 │   └── app/src/main/java/com/foldstore/
 │       ├── MainActivity.kt
@@ -343,7 +343,7 @@ foldstore/
 ## 🧠 Discovery Rules, in Plain English
 
 1. **Search widely, keep only apps.** GitHub queries by category, plus global sweeps and curated seeds. Descriptions that mark a project as a library/SDK/framework are excluded.
-2. **Require 10,000+ stars, always.** Every category uses the same floor. No exceptions for niche categories.
+2. **Require 1,000+ stars, always.** Every category uses the same floor. No exceptions for niche categories.
 3. **Cross-check open indexes.** F-Droid and IzzyOnDroid supply package names, listings, and trust signals.
 4. **Score trust transparently.** A 0–100 score from license, listing, account age, release stability, activity, and checksum — mapped to `verified` / `trusted` / `fresh`.
 5. **Ship only installable, checksum-backed releases.** The engine picks the best universal APK asset and extracts or requires a SHA-256.

@@ -100,14 +100,14 @@ def test_english_translator_fallback_guarantees_english():
     assert tr.to_english("日本語アプリの説明", category="Media") == "Open-source Media app for Android."
 
 
-def test_star_floor_is_strict_10k_for_every_category():
+def test_star_floor_is_strict_1k_for_every_category():
     from discover import ALL_CATEGORIES, CATEGORY_MIN_STARS, CATEGORY_QUERIES, DEFAULT_MIN_STARS
 
-    assert DEFAULT_MIN_STARS >= 10000
+    assert DEFAULT_MIN_STARS == 1000
     for category in ALL_CATEGORIES:
-        assert CATEGORY_MIN_STARS.get(category, DEFAULT_MIN_STARS) >= 10000
+        assert CATEGORY_MIN_STARS.get(category, DEFAULT_MIN_STARS) == 1000
     for _category, _query, min_stars in CATEGORY_QUERIES:
-        assert min_stars >= 10000
+        assert min_stars >= 1000
 
 
 def test_select_top_unique_per_category_sorts_by_stars():
